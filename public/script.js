@@ -157,6 +157,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
   loadProjects();
 
+  // Load Owner Profile Photo if uploaded
+  async function loadProfilePhoto() {
+    const imgEl = document.getElementById('profile-photo');
+    const fallbackEl = document.getElementById('portrait-fallback');
+    if (!imgEl || !fallbackEl) return;
+
+    try {
+      const res = await fetch('/api/profile');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.profileImage) {
+        imgEl.src = data.profileImage;
+        imgEl.onload = () => {
+          imgEl.classList.remove('hidden');
+          fallbackEl.classList.add('hidden');
+        };
+      }
+    } catch {
+      // Keep fallback crest silently
+    }
+  }
+
+  loadProfilePhoto();
+
   // Contact Form Submission
   const contactForm = document.getElementById('contact-form');
   const submitBtn = document.getElementById('contact-submit');

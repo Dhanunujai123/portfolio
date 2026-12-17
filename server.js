@@ -240,6 +240,73 @@ const server = http.createServer(async (req, res) => {
   const ip = getClientIp(req);
 
   try {
+    // ---- PUBLIC API: GET /api/profile ----
+    if (pathname === '/api/profile' && method === 'GET') {
+      const row = db
+        .prepare("SELECT value FROM settings WHERE key = 'profile_image'")
+        .get();
+      return sendJson(res, 200, { profileImage: row ? row.value : '' });
+    }
+
+    // ---- ADMIN ONLY: POST /api/admin/profile-photo ----
+    if (pathname === '/api/admin/profile-photo' && method === 'POST') {
+      const admin = getAuthenticatedAdmin(req);
+      if (!admin) {
+        return sendJson(res, 401, { error: 'Unauthorized. Owner login required.' });
+      }
+
+      const body = await readJsonBody(req, 3 * 1024 * 1024);
+      const dataUrl = String(body.dataUrl || '');
+      const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/);
+      if (!match) {
+        return sendJson(res, 400, {
+          error: 'Please upload a valid PNG, JPG, or WebP image (max 2MB).',
+        });
+      }
+
+      const ext = match[1] === 'jpeg' ? 'jpg' : match[1];
+      const buffer = Buffer.from(match[2], 'base64');
+      if (buffer.length > 2 * 1024 * 1024) {
+        return sendJson(res, 400, { error: 'Image must be 2MB or smaller.' });
+      }
+
+      const uploadsDir = path.join(PUBLIC_DIR, 'uploads');
+      if (!fs.existsSync(uploadsDir)) {
+        fs.mkdirSync(uploadsDir, { recursive: true });
+      }
+
+      // Remove any previous profile image files
+      for (const oldExt of ['png', 'jpg', 'webp']) {
+        const oldPath = path.join(uploadsDir, `profile.${oldExt}`);
+        if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+      }
+
+      const filename = `profile.${ext}`;
+      fs.writeFileSync(path.join(uploadsDir, filename), buffer);
+      const publicUrl = `/uploads/${filename}?v=${Date.now()}`;
+
+      db.prepare(
+        "INSERT INTO settings (key, value) VALUES ('profile_image', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+      ).run(publicUrl);
+
+      return sendJson(res, 200, { success: true, profileImage: publicUrl });
+    }
+
+    // ---- ADMIN ONLY: DELETE /api/admin/profile-photo ----
+    if (pathname === '/api/admin/profile-photo' && method === 'DELETE') {
+      const admin = getAuthenticatedAdmin(req);
+      if (!admin) {
+        return sendJson(res, 401, { error: 'Unauthorized. Owner login required.' });
+      }
+      const uploadsDir = path.join(PUBLIC_DIR, 'uploads');
+      for (const ext of ['png', 'jpg', 'webp']) {
+        const filePath = path.join(uploadsDir, `profile.${ext}`);
+        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+      }
+      db.prepare("DELETE FROM settings WHERE key = 'profile_image'").run();
+      return sendJson(res, 200, { success: true });
+    }
+
     // ---- PUBLIC API: GET /api/projects ----
     if (pathname === '/api/projects' && method === 'GET') {
       const rows = db

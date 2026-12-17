@@ -2,5 +2,6 @@
 data/*.db
 data/*.db-wal
 data/*.db-shm
+public/uploads/
 node_modules/
 .DS_Store

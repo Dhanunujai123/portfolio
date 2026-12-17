@@ -16,6 +16,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const projectCancelBtn = document.getElementById('project-cancel');
   const projectFeedback = document.getElementById('project-feedback');
 
+  const photoForm = document.getElementById('photo-form');
+  const photoInput = document.getElementById('photo-input');
+  const photoPreview = document.getElementById('admin-photo-preview');
+  const photoEmpty = document.getElementById('admin-photo-empty');
+  const photoRemoveBtn = document.getElementById('photo-remove-btn');
+  const photoFeedback = document.getElementById('photo-feedback');
+
   function showMsg(el, type, text) {
     el.className = `form-feedback ${type}`;
     el.textContent = text;
@@ -43,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         loginView.classList.add('hidden');
         dashboardView.classList.remove('hidden');
         logoutBtn.classList.remove('hidden');
-        await Promise.all([loadContacts(), loadProjects()]);
+        await Promise.all([loadContacts(), loadProjects(), loadProfilePhoto()]);
       } else {
         loginView.classList.remove('hidden');
         dashboardView.classList.add('hidden');
@@ -294,4 +301,77 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   checkAuth();
+
+  // Profile Photo Upload / Remove
+  async function loadProfilePhoto() {
+    try {
+      const res = await fetch('/api/profile');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.profileImage) {
+        photoPreview.src = data.profileImage;
+        photoPreview.classList.remove('hidden');
+        photoEmpty.classList.add('hidden');
+        photoRemoveBtn.classList.remove('hidden');
+      } else {
+        photoPreview.classList.add('hidden');
+        photoEmpty.classList.remove('hidden');
+        photoRemoveBtn.classList.add('hidden');
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  if (photoForm) {
+    photoForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMsg(photoFeedback);
+
+      const file = photoInput.files[0];
+      if (!file) {
+        showMsg(photoFeedback, 'error', 'Please choose an image file first.');
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        showMsg(photoFeedback, 'error', 'Image must be 2MB or smaller.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const res = await fetch('/api/admin/profile-photo', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dataUrl: reader.result }),
+          });
+          if (res.status === 401) return checkAuth();
+          const data = await res.json();
+          if (!res.ok) {
+            showMsg(photoFeedback, 'error', data.error || 'Upload failed.');
+            return;
+          }
+          showMsg(photoFeedback, 'success', 'Profile photo updated on your live portfolio!');
+          photoForm.reset();
+          await loadProfilePhoto();
+        } catch {
+          showMsg(photoFeedback, 'error', 'Network error while uploading photo.');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (photoRemoveBtn) {
+    photoRemoveBtn.addEventListener('click', async () => {
+      clearMsg(photoFeedback);
+      const res = await fetch('/api/admin/profile-photo', { method: 'DELETE' });
+      if (res.status === 401) return checkAuth();
+      if (res.ok) {
+        showMsg(photoFeedback, 'success', 'Profile photo removed.');
+        await loadProfilePhoto();
+      }
+    });
+  }
 });
