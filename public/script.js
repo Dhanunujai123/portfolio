@@ -1,22 +1,66 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const yearEl = document.getElementById('year');
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-  // ---- 1. Scroll Progress Bar ----
+  const scrollStage = document.getElementById('scroll-stage');
   const progressBar = document.getElementById('scroll-progress');
+  const sections = Array.from(document.querySelectorAll('.stage-section'));
+  const stageDots = Array.from(document.querySelectorAll('.stage-dot'));
+  const navLinks = Array.from(document.querySelectorAll('.nav-menu a'));
+
+  // ---- 1. Single-Section Scroll-Snap Controller & 3D Stage Transitions ----
   let scrollRatio = 0;
 
-  function updateScrollProgress() {
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    scrollRatio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+  function updateStageState() {
+    if (!scrollStage) return;
+    const maxScroll = scrollStage.scrollHeight - scrollStage.clientHeight;
+    scrollRatio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollStage.scrollTop / maxScroll)) : 0;
     if (progressBar) {
       progressBar.style.width = `${scrollRatio * 100}%`;
     }
-  }
-  window.addEventListener('scroll', updateScrollProgress, { passive: true });
-  updateScrollProgress();
 
-  // ---- 2. Subtle 3D Geometric Mesh Canvas (Light Studio Theme) ----
+    const stageMid = scrollStage.scrollTop + scrollStage.clientHeight * 0.45;
+    let activeId = sections[0]?.id;
+
+    for (const sec of sections) {
+      if (stageMid >= sec.offsetTop) {
+        activeId = sec.id;
+      }
+    }
+
+    sections.forEach((sec) => {
+      sec.classList.toggle('stage-active', sec.id === activeId);
+    });
+    stageDots.forEach((dot) => {
+      dot.classList.toggle('active', dot.dataset.target === activeId);
+    });
+    navLinks.forEach((link) => {
+      link.classList.toggle('active', link.getAttribute('href') === `#${activeId}`);
+    });
+  }
+
+  if (scrollStage) {
+    scrollStage.addEventListener('scroll', updateStageState, { passive: true });
+    updateStageState();
+  }
+
+  function scrollToSection(id) {
+    const target = document.getElementById(id);
+    if (target && scrollStage) {
+      scrollStage.scrollTo({ top: target.offsetTop, behavior: 'smooth' });
+    }
+  }
+
+  stageDots.forEach((dot) => {
+    dot.addEventListener('click', () => scrollToSection(dot.dataset.target));
+  });
+
+  document.querySelectorAll('a[href^="#stage-"]').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      e.preventDefault();
+      const id = anchor.getAttribute('href').slice(1);
+      scrollToSection(id);
+    });
+  });
+
+  // ---- 2. Interactive 3D Geometric Mesh Canvas ----
   const canvas = document.getElementById('bg-3d-canvas');
   if (canvas && canvas.getContext) {
     const ctx = canvas.getContext('2d');
@@ -73,19 +117,19 @@ document.addEventListener('DOMContentLoaded', () => {
     let t = 0;
     function render3D() {
       ctx.clearRect(0, 0, width, height);
-      t += 0.0035;
+      t += 0.004;
 
       const fov = 520;
-      const ax = t * 0.6 + scrollRatio * Math.PI * 1.4 + mouseY * 0.35;
-      const ay = t + scrollRatio * Math.PI * 1.8 + mouseX * 0.45;
-      const radius = Math.min(width, height) * 0.25;
-      const cx = width * 0.72;
-      const cy = height * 0.46 - scrollRatio * 120;
+      const ax = t * 0.6 + scrollRatio * Math.PI * 2 + mouseY * 0.35;
+      const ay = t + scrollRatio * Math.PI * 2.5 + mouseX * 0.45;
+      const radius = Math.min(width, height) * 0.26;
+      const cx = width * (0.72 - scrollRatio * 0.25);
+      const cy = height * 0.48;
 
       const projected = rawVerts.map((v) => {
         const [rx, ry, rz] = rotatePoint(v, ax, ay);
-        const scale = fov / (fov + rz * radius + 280);
-        return [cx + rx * radius * scale, cy + ry * radius * scale, rz];
+        const scale = fov / (fov + rz * radius + 260);
+        return [cx + rx * radius * scale, cy + ry * radius * scale];
       });
 
       ctx.lineWidth = 1;
@@ -101,8 +145,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       for (const [vx, vy] of projected) {
         ctx.beginPath();
-        ctx.arc(vx, vy, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(249, 115, 22, 0.28)';
+        ctx.arc(vx, vy, 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.32)';
         ctx.fill();
       }
 
@@ -112,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ---- 3. 3D Mouse Tilt Helper ----
-  function attach3DTilt(el, maxTilt = 8) {
+  function attach3DTilt(el, maxTilt = 7) {
     if (!el) return;
     el.addEventListener('mousemove', (e) => {
       const rect = el.getBoundingClientRect();
@@ -124,7 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
       el.style.transform = '';
     });
   }
-
   document.querySelectorAll('.tilt-card').forEach((el) => attach3DTilt(el, 7));
 
   // ---- 4. Mobile Menu Toggle ----
@@ -143,26 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ---- 5. 3D Scroll Reveal ----
-  const revealEls = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08 }
-    );
-    revealEls.forEach((el) => observer.observe(el));
-  } else {
-    revealEls.forEach((el) => el.classList.add('visible'));
-  }
-
-  // ---- 6. Clickable 3D Project Modal ----
+  // ---- 5. Clickable 3D Project Modal ----
   const modal = document.getElementById('project-modal');
   const modalClose = document.getElementById('modal-close');
   const modalCategory = document.getElementById('modal-category');
@@ -201,13 +225,10 @@ document.addEventListener('DOMContentLoaded', () => {
       live.textContent = 'Open Live Demo ↗';
       modalLinks.appendChild(live);
     }
-
     modal.classList.remove('hidden');
   }
 
-  if (modalClose) {
-    modalClose.addEventListener('click', () => modal.classList.add('hidden'));
-  }
+  if (modalClose) modalClose.addEventListener('click', () => modal.classList.add('hidden'));
   if (modal) {
     modal.addEventListener('click', (e) => {
       if (e.target === modal) modal.classList.add('hidden');
@@ -217,37 +238,68 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ---- 7. Load Projects Dynamically ----
-  const projectsGrid = document.getElementById('projects-grid');
-  const filterBar = document.getElementById('project-filters');
+  // ---- 6. 3D Coverflow Carousel for Projects Done ----
+  const coverflowStage = document.getElementById('coverflow-stage');
+  const projPrev = document.getElementById('proj-prev');
+  const projNext = document.getElementById('proj-next');
+  const projCounter = document.getElementById('proj-counter');
   let allProjects = [];
-  let activeCategory = 'All';
+  let activeProjIdx = 0;
 
-  function renderProjects(projects) {
-    projectsGrid.innerHTML = '';
-    const filtered =
-      activeCategory === 'All'
-        ? projects
-        : projects.filter((p) => p.category === activeCategory);
+  function updateCoverflowPositions() {
+    const cards = Array.from(coverflowStage.querySelectorAll('.coverflow-card'));
+    const total = cards.length;
+    if (total === 0) return;
 
-    if (filtered.length === 0) {
-      const empty = document.createElement('p');
-      empty.className = 'loading-state';
-      empty.textContent = 'No projects found in this category.';
-      projectsGrid.appendChild(empty);
+    if (projCounter) {
+      projCounter.textContent = `${String(activeProjIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    }
+
+    const isMobile = window.innerWidth < 768;
+    const xStep = isMobile ? 220 : 320;
+
+    cards.forEach((card, idx) => {
+      let offset = idx - activeProjIdx;
+      if (offset > total / 2) offset -= total;
+      if (offset < -total / 2) offset += total;
+
+      const absOffset = Math.abs(offset);
+      const isCenter = offset === 0;
+      card.classList.toggle('is-center', isCenter);
+
+      if (absOffset > 2) {
+        card.style.opacity = '0';
+        card.style.pointerEvents = 'none';
+        card.style.transform = 'translateX(0) translateZ(-400px) scale(0.6)';
+        return;
+      }
+
+      const translateX = offset * xStep;
+      const translateZ = isCenter ? 60 : -140 * absOffset;
+      const rotateY = offset * -22;
+      const scale = isCenter ? 1 : Math.max(0.75, 1 - absOffset * 0.14);
+
+      card.style.zIndex = String(20 - absOffset);
+      card.style.opacity = isCenter ? '1' : '0.68';
+      card.style.pointerEvents = 'auto';
+      card.style.transform = `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
+    });
+  }
+
+  function renderCoverflow(projects) {
+    coverflowStage.innerHTML = '';
+    if (projects.length === 0) {
+      coverflowStage.textContent = 'No projects published yet.';
       return;
     }
 
-    filtered.forEach((project, idx) => {
+    projects.forEach((project, idx) => {
       const card = document.createElement('article');
-      card.className = 'project-float-card';
-      card.style.setProperty('--float-delay', `${(idx * 0.6).toFixed(1)}s`);
-      card.tabIndex = 0;
+      card.className = 'coverflow-card';
 
-      const top = document.createElement('div');
-      const category = document.createElement('div');
-      category.className = 'project-category';
-      category.textContent = project.category;
+      const cat = document.createElement('div');
+      cat.className = 'project-category';
+      cat.textContent = project.category;
 
       const title = document.createElement('h3');
       title.textContent = project.title;
@@ -255,56 +307,49 @@ document.addEventListener('DOMContentLoaded', () => {
       const desc = document.createElement('p');
       desc.textContent = project.description;
 
-      top.append(category, title, desc);
-
-      const bottom = document.createElement('div');
       const tagsWrap = document.createElement('div');
       tagsWrap.className = 'tags';
-      (project.tags || []).forEach((tagText) => {
+      (project.tags || []).forEach((t) => {
         const span = document.createElement('span');
         span.className = 'tag';
-        span.textContent = tagText;
+        span.textContent = t;
         tagsWrap.appendChild(span);
       });
 
       const hint = document.createElement('span');
       hint.className = 'click-hint';
-      hint.textContent = 'Click for 3D details →';
+      hint.textContent = 'Click to open 3D view →';
 
-      bottom.append(tagsWrap, hint);
-      card.append(top, bottom);
-
-      card.addEventListener('click', () => openProjectModal(project));
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
+      card.append(cat, title, desc, tagsWrap, hint);
+      card.addEventListener('click', () => {
+        if (idx === activeProjIdx) {
           openProjectModal(project);
+        } else {
+          activeProjIdx = idx;
+          updateCoverflowPositions();
         }
       });
-
-      attach3DTilt(card, 7);
-      projectsGrid.appendChild(card);
+      coverflowStage.appendChild(card);
     });
+
+    updateCoverflowPositions();
   }
 
-  function renderFilters(projects) {
-    filterBar.innerHTML = '';
-    const categories = ['All', ...new Set(projects.map((p) => p.category))];
-    categories.forEach((cat) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `filter-btn${cat === activeCategory ? ' active' : ''}`;
-      btn.textContent = cat;
-      btn.addEventListener('click', () => {
-        activeCategory = cat;
-        filterBar.querySelectorAll('.filter-btn').forEach((b) => {
-          b.classList.toggle('active', b.textContent === cat);
-        });
-        renderProjects(allProjects);
-      });
-      filterBar.appendChild(btn);
+  if (projPrev) {
+    projPrev.addEventListener('click', () => {
+      if (allProjects.length === 0) return;
+      activeProjIdx = (activeProjIdx - 1 + allProjects.length) % allProjects.length;
+      updateCoverflowPositions();
     });
   }
+  if (projNext) {
+    projNext.addEventListener('click', () => {
+      if (allProjects.length === 0) return;
+      activeProjIdx = (activeProjIdx + 1) % allProjects.length;
+      updateCoverflowPositions();
+    });
+  }
+  window.addEventListener('resize', updateCoverflowPositions);
 
   async function loadProjects() {
     try {
@@ -312,19 +357,169 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!res.ok) throw new Error('Failed');
       const data = await res.json();
       allProjects = data.projects || [];
-      renderFilters(allProjects);
-      renderProjects(allProjects);
+      renderCoverflow(allProjects);
     } catch {
-      projectsGrid.innerHTML = '';
-      const err = document.createElement('p');
-      err.className = 'loading-state';
-      err.textContent = 'Unable to load projects right now.';
-      projectsGrid.appendChild(err);
+      coverflowStage.textContent = 'Unable to load projects right now.';
     }
   }
   loadProjects();
 
-  // ---- 8. Load Profile Details & Photo ----
+  // ---- 7. Interactive Floating 3D Skill Constellation ----
+  const SKILLS_DATA = [
+    { name: 'Dialogflow CX', group: 'ai', highlight: true },
+    { name: 'Amazon Connect', group: 'ai', highlight: true },
+    { name: 'Amazon Lex', group: 'ai', highlight: true },
+    { name: 'IVR', group: 'ai', highlight: true },
+    { name: 'Manual Testing', group: 'ai', highlight: true },
+    { name: 'Core Java', group: 'lang' },
+    { name: 'Python', group: 'lang' },
+    { name: 'SQL', group: 'lang' },
+    { name: 'JavaScript', group: 'lang' },
+    { name: 'TypeScript', group: 'lang' },
+    { name: 'OOP & Collections', group: 'lang' },
+    { name: 'Multithreading', group: 'lang' },
+    { name: 'Exception Handling', group: 'lang' },
+    { name: 'Spring Boot', group: 'backend' },
+    { name: 'Spring Framework', group: 'backend' },
+    { name: 'Hibernate ORM', group: 'backend' },
+    { name: 'JDBC', group: 'backend' },
+    { name: 'Servlets & JSP', group: 'backend' },
+    { name: 'REST APIs', group: 'backend' },
+    { name: 'Node.js', group: 'backend' },
+    { name: 'React.js', group: 'cloud' },
+    { name: 'HTML5 & CSS3', group: 'cloud' },
+    { name: 'Bootstrap 5', group: 'cloud' },
+    { name: 'AWS', group: 'cloud', highlight: true },
+    { name: 'GitHub', group: 'cloud' },
+    { name: 'Eclipse & STS', group: 'cloud' },
+    { name: 'VS Code', group: 'cloud' },
+  ];
+
+  const constellationEl = document.getElementById('skills-constellation');
+  const skillTabs = document.querySelectorAll('#skill-tabs .filter-btn');
+
+  function renderSkills(group) {
+    if (!constellationEl) return;
+    constellationEl.innerHTML = '';
+    const filtered =
+      group === 'all' ? SKILLS_DATA : SKILLS_DATA.filter((s) => s.group === group);
+
+    filtered.forEach((skill, i) => {
+      const orb = document.createElement('span');
+      orb.className = `skill-orb${skill.highlight ? ' orb-highlight' : ''}`;
+      orb.style.setProperty('--d', `${((i % 7) * 0.35).toFixed(2)}s`);
+      orb.textContent = skill.name;
+      constellationEl.appendChild(orb);
+    });
+  }
+
+  skillTabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      skillTabs.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderSkills(btn.dataset.group);
+    });
+  });
+  renderSkills('all');
+
+  // ---- 8. Interactive 3D Education & Experience Deck ----
+  const EDU_ITEMS = [
+    {
+      meta: '2020 – 2024 • CGPA: 7.56',
+      short: 'B.Tech (ECE)',
+      title: 'B.Tech, Electronics & Communication Engineering',
+      body: 'Sri Vasavi Engineering College, Tadepalligudem. Built strong foundations in embedded communication, signal systems, and software engineering.',
+    },
+    {
+      meta: 'Internship • AICTE',
+      short: 'AI & Cloud Internship',
+      title: 'Emerging Technologies (AI & Cloud) — AICTE',
+      body: 'Hands-on exposure to artificial intelligence concepts, conversational workflows, and cloud platforms through AICTE.',
+    },
+    {
+      meta: 'Verified Credentials',
+      short: 'Certifications',
+      title: 'Industry & Academic Certifications',
+      list: [
+        'Andhra Pradesh State Skill Development Corporation',
+        'Space Club & Purple Techno Solutions (AICTE Sponsored)',
+        'Edunet Foundation Certificate of Completion',
+      ],
+    },
+    {
+      meta: '2018 – 2020 • CGPA: 9.61',
+      short: 'Intermediate',
+      title: 'Higher Secondary (Intermediate)',
+      body: 'AKRG Junior College, Nallajerla — graduated with a 9.61 CGPA.',
+    },
+    {
+      meta: '2017 – 2018 • CGPA: 9.8',
+      short: 'SSC',
+      title: 'Secondary School Certificate (SSC)',
+      body: 'ZPPH School, Singarajupalem — graduated with a 9.8 CGPA.',
+    },
+  ];
+
+  const eduNavList = document.getElementById('edu-nav-list');
+  const edu3dStage = document.getElementById('edu-3d-stage');
+  let activeEduIdx = 0;
+
+  function renderEduDeck() {
+    if (!eduNavList || !edu3dStage) return;
+    eduNavList.innerHTML = '';
+
+    EDU_ITEMS.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `edu-nav-btn${idx === activeEduIdx ? ' active' : ''}`;
+
+      const meta = document.createElement('span');
+      meta.textContent = item.meta;
+      const strong = document.createElement('strong');
+      strong.textContent = item.short;
+
+      btn.append(meta, strong);
+      btn.addEventListener('click', () => {
+        activeEduIdx = idx;
+        renderEduDeck();
+      });
+      eduNavList.appendChild(btn);
+    });
+
+    const current = EDU_ITEMS[activeEduIdx];
+    edu3dStage.innerHTML = '';
+    const card = document.createElement('article');
+    card.className = 'edu-3d-card tilt-card';
+
+    const meta = document.createElement('span');
+    meta.className = 'timeline-meta';
+    meta.textContent = current.meta;
+
+    const h3 = document.createElement('h3');
+    h3.textContent = current.title;
+    card.append(meta, h3);
+
+    if (current.body) {
+      const p = document.createElement('p');
+      p.textContent = current.body;
+      card.appendChild(p);
+    }
+    if (current.list) {
+      const ul = document.createElement('ul');
+      current.list.forEach((liText) => {
+        const li = document.createElement('li');
+        li.textContent = liText;
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+    }
+
+    attach3DTilt(card, 6);
+    edu3dStage.appendChild(card);
+  }
+  renderEduDeck();
+
+  // ---- 9. Profile Details & Photo ----
   const imgEl = document.getElementById('profile-photo');
   const fallbackEl = document.getElementById('portrait-fallback');
   const ownerPhotoBar = document.getElementById('owner-photo-bar');
@@ -404,7 +599,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadProfile();
   checkOwnerQuickPhoto();
 
-  // ---- 9. Contact Form Submission ----
+  // ---- 10. Contact Form Submission ----
   const contactForm = document.getElementById('contact-form');
   const submitBtn = document.getElementById('contact-submit');
   const feedbackEl = document.getElementById('contact-feedback');
