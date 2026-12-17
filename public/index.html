@@ -3,45 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dhanunjai Vamisetti | Intern &amp; Software Developer</title>
+  <title>Dhanunjai Vamisetti | Portfolio</title>
   <meta
     name="description"
     content="Portfolio of Dhanunjai Vamisetti — Intern skilled in Java, Spring Boot, Python, React, AWS, Dialogflow CX, Amazon Connect, Amazon Lex, IVR, and Manual Testing."
   />
-
-  <!-- Open Graph & Social Preview Tags -->
   <meta property="og:title" content="Dhanunjai Vamisetti | Portfolio" />
   <meta
     property="og:description"
     content="Intern specializing in Software Development, Cloud & Conversational AI (Dialogflow CX, Amazon Connect, Amazon Lex, IVR)."
   />
   <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#05070E" />
+  <meta name="theme-color" content="#F2F3F5" />
 
-  <!-- Classic Editorial & Modern Sans Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
   <canvas id="bg-3d-canvas" aria-hidden="true"></canvas>
 
-  <!-- Sticky Glass Navigation -->
+  <!-- Minimalist Studio Navigation -->
   <header class="site-header">
     <div class="container nav-inner">
-      <a href="#top" class="brand" aria-label="Dhanunjai Vamisetti Home">
-        <span class="brand-crest">DV</span>
-        <span class="brand-text">
-          <span class="brand-name">Dhanunjai V.</span>
-          <span class="brand-sub">Portfolio</span>
-        </span>
+      <a href="#top" class="brand">
+        <span class="brand-dot"></span>
+        <span id="nav-brand-name" class="brand-name">Dhanunjai Vamisetti</span>
       </a>
 
       <button
@@ -58,67 +50,69 @@
       </button>
 
       <nav id="nav-menu" class="nav-menu" aria-label="Primary">
+        <a href="#top">Home</a>
         <a href="#projects">Projects</a>
         <a href="#skills">Skills</a>
-        <a href="#background">Background</a>
-        <a href="#contact" class="nav-cta">Contact Me</a>
+        <a href="#background">About</a>
+        <a href="#contact">Contact</a>
       </nav>
+
+      <a id="nav-phone" href="tel:+919515072721" class="nav-phone">+91 9515072721</a>
     </div>
   </header>
 
   <main id="top">
-    <!-- Ultra-Stylish Colorful Classic Hero -->
+    <!-- Floating 3D Studio Hero -->
     <section class="hero">
-      <div class="hero-ambient" aria-hidden="true"></div>
+      <div class="hero-watermark" aria-hidden="true">DHANUNJAI</div>
       <div class="container hero-grid">
         <div class="hero-content reveal">
           <div class="eyebrow-pill">
-            <span class="pulse-dot"></span>
-            Available for Internships &amp; Roles &bull; Hyderabad
+            <span class="orange-dot"></span>
+            <span id="hero-role-line">Intern &bull; Software &amp; Conversational AI</span>
           </div>
-          <h1>
-            Dhanunjai <span class="name-accent">Vamisetti</span>
+
+          <h1 id="hero-headline">
+            Building systems with <span class="text-orange">quiet precision.</span>
           </h1>
-          <p class="hero-role-line">
-            Software Developer Intern &bull; Conversational AI &amp; Cloud Engineer
-          </p>
-          <p class="hero-tagline">
+
+          <p id="hero-tagline" class="hero-tagline">
             Electronics &amp; Communication Engineering graduate crafting reliable
-            <strong>Java &amp; Spring Boot</strong> backends, responsive web interfaces,
-            and intelligent <strong>Dialogflow CX, Amazon Connect &amp; IVR</strong> experiences.
+            Java &amp; Spring Boot backends, responsive web apps, and Dialogflow CX,
+            Amazon Connect &amp; IVR solutions.
           </p>
 
           <div class="hero-actions">
-            <a href="#projects" class="btn btn-gold">Explore Selected Work &rarr;</a>
-            <a href="#contact" class="btn btn-glass">Get in Touch</a>
-          </div>
-
-          <div class="hero-social-row">
-            <a
-              href="https://linkedin.com/in/dhanunjai-vamisetti-367778276"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="social-chip"
-            >
-              LinkedIn &nearr;
+            <a href="#contact" class="pill-cta">
+              <span>Let's talk</span>
+              <span class="pill-cta-circle">&rarr;</span>
             </a>
-            <a
-              href="https://github.com/Dhanunujai123"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="social-chip"
-            >
-              GitHub &nearr;
-            </a>
-            <a href="mailto:dhanunjai88@gmail.com" class="social-chip">
-              dhanunjai88@gmail.com
+            <a href="#projects" class="link-cta">
+              View work <span>&nearr;</span>
             </a>
           </div>
         </div>
 
-        <!-- Editorial 3D Portrait Frame -->
-        <div class="hero-portrait-wrap reveal">
-          <div class="portrait-frame tilt-card" id="portrait-3d-card">
+        <!-- Studio Portrait with Sunset Orange Aura & Floating 3D Pills -->
+        <div class="hero-portrait-stage reveal">
+          <div class="orange-aura" aria-hidden="true"></div>
+
+          <!-- Floating 3D Skill Pills around portrait -->
+          <div class="float-chip chip-1">
+            <span class="chip-dot"></span> Dialogflow CX
+          </div>
+          <div class="float-chip chip-2">
+            <span class="chip-dot"></span> Amazon Connect &amp; Lex
+          </div>
+          <div class="float-chip chip-3">
+            <span class="chip-dot"></span> Java &amp; Spring Boot
+          </div>
+          <div class="float-chip chip-4">
+            <span class="chip-dot"></span> IVR &amp; Manual Testing
+          </div>
+
+          <!-- Portrait Container -->
+          <div class="portrait-wrap tilt-card" id="portrait-3d-card">
             <div class="owner-photo-bar hidden" id="owner-photo-bar">
               <input
                 type="file"
@@ -130,14 +124,14 @@
                 Add / Change Photo
               </button>
             </div>
-            <div class="portrait-arch" id="hero-portrait">
-              <!-- Fallback Royal Crest (replaced automatically when owner uploads a photo) -->
+
+            <div class="portrait-fade-box" id="hero-portrait">
               <div class="portrait-fallback" id="portrait-fallback">
                 <div class="crest-ring">
                   <span>DV</span>
                 </div>
                 <p class="crest-caption">Dhanunjai Vamisetti</p>
-                <span class="crest-sub">Hyderabad, India</span>
+                <span class="crest-sub">Upload your photo in Owner Portal</span>
               </div>
               <img
                 id="profile-photo"
@@ -146,162 +140,128 @@
               />
             </div>
 
-            <!-- Floating Glass Badge -->
-            <div class="floating-badge">
-              <span class="badge-dot"></span>
-              <div>
-                <strong>Core Stack</strong>
-                <span>Dialogflow CX &bull; Connect &bull; Java</span>
+            <!-- Floating Micro-Card (Built to scale) -->
+            <div class="floating-scale-card">
+              <div class="scale-head">
+                <span class="scale-icon">&#9670;</span>
+                <div>
+                  <strong>Built to scale</strong>
+                  <span>AI, Cloud &amp; Backend Systems</span>
+                </div>
+              </div>
+              <div class="scale-bar">
+                <div class="scale-fill"></div>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Colorful Highlights Strip -->
-      <div class="container">
-        <div class="highlights-strip reveal">
-          <div class="highlight-item">
-            <span class="highlight-tag tag-gold">Conversational AI</span>
-            <strong>Dialogflow CX &amp; Lex</strong>
-            <p>Intent design, flows &amp; IVR routing</p>
-          </div>
-          <div class="highlight-item">
-            <span class="highlight-tag tag-sapphire">Cloud Contact Center</span>
-            <strong>Amazon Connect &amp; AWS</strong>
-            <p>Scalable cloud voice &amp; bot workflows</p>
-          </div>
-          <div class="highlight-item">
-            <span class="highlight-tag tag-emerald">Backend Engineering</span>
-            <strong>Java &amp; Spring Boot</strong>
-            <p>REST APIs, JDBC, Hibernate &amp; SQL</p>
-          </div>
-          <div class="highlight-item">
-            <span class="highlight-tag tag-plum">Quality Assurance</span>
-            <strong>Manual Testing</strong>
-            <p>Test cases, defect tracking &amp; validation</p>
-          </div>
-        </div>
-      </div>
     </section>
 
-    <!-- Selected Projects Section -->
+    <!-- Projects Done Section (Floating Cards + Clickable 3D Modal) -->
     <section id="projects" class="section">
       <div class="container">
         <div class="section-header reveal">
           <div>
-            <span class="section-kicker">Featured Portfolio</span>
-            <h2 class="section-title">Selected Projects</h2>
+            <span class="section-kicker">&bull; Portfolio Showcase</span>
+            <h2 class="section-title">Projects <span class="text-orange">Done</span></h2>
             <p class="section-subtitle">
-              Real-world backend integrations, database systems, and embedded communication builds.
+              Click any floating project card to inspect it in interactive 3D view.
             </p>
           </div>
           <div id="project-filters" class="filter-bar" aria-label="Filter projects by category"></div>
         </div>
 
-        <div id="projects-grid" class="projects-grid">
+        <div id="projects-grid" class="projects-float-grid">
           <div class="loading-state">Loading projects...</div>
         </div>
       </div>
     </section>
 
-    <!-- Technical Skills Section -->
-    <section id="skills" class="section section-tinted">
+    <!-- Technical Skills Section (Floating 3D Cloud - Not Blocks) -->
+    <section id="skills" class="section section-soft">
       <div class="container">
         <div class="section-header reveal">
           <div>
-            <span class="section-kicker">Capabilities</span>
-            <h2 class="section-title">Technical Skills</h2>
+            <span class="section-kicker">&bull; Core Expertise</span>
+            <h2 class="section-title">Technical <span class="text-orange">Skills</span></h2>
             <p class="section-subtitle">
-              A balanced blend of cloud contact center platforms, backend engineering, and QA.
+              Floating 3D skill clusters across Conversational AI, Backend, Cloud, and QA.
             </p>
           </div>
         </div>
 
-        <div class="skills-grid">
-          <article class="skill-card accent-gold reveal">
-            <div class="skill-card-head">
-              <span class="skill-index">01</span>
-              <h3>Conversational AI, IVR &amp; Testing</h3>
+        <div class="skills-float-stage">
+          <div class="skill-cluster reveal">
+            <span class="cluster-label">01 &bull; Conversational AI, IVR &amp; Testing</span>
+            <div class="floating-pills">
+              <span class="skill-orb orb-orange" style="--d: 0s">Dialogflow CX</span>
+              <span class="skill-orb orb-orange" style="--d: 0.4s">Amazon Connect</span>
+              <span class="skill-orb orb-orange" style="--d: 0.8s">Amazon Lex</span>
+              <span class="skill-orb orb-orange" style="--d: 1.2s">IVR</span>
+              <span class="skill-orb orb-orange" style="--d: 1.6s">Manual Testing</span>
             </div>
-            <div class="skill-pills">
-              <span class="pill">Dialogflow CX</span>
-              <span class="pill">Amazon Connect</span>
-              <span class="pill">Amazon Lex</span>
-              <span class="pill">IVR</span>
-              <span class="pill">Manual Testing</span>
-            </div>
-          </article>
+          </div>
 
-          <article class="skill-card accent-sapphire reveal">
-            <div class="skill-card-head">
-              <span class="skill-index">02</span>
-              <h3>Languages &amp; Databases</h3>
+          <div class="skill-cluster reveal">
+            <span class="cluster-label">02 &bull; Languages &amp; Databases</span>
+            <div class="floating-pills">
+              <span class="skill-orb" style="--d: 0.2s">Core Java</span>
+              <span class="skill-orb" style="--d: 0.6s">Python</span>
+              <span class="skill-orb" style="--d: 1.0s">SQL</span>
+              <span class="skill-orb" style="--d: 1.4s">JavaScript</span>
+              <span class="skill-orb" style="--d: 1.8s">TypeScript</span>
+              <span class="skill-orb" style="--d: 0.3s">OOP &amp; Collections</span>
+              <span class="skill-orb" style="--d: 0.9s">Multithreading</span>
+              <span class="skill-orb" style="--d: 1.5s">Exception Handling</span>
             </div>
-            <div class="skill-pills">
-              <span class="pill">Core Java</span>
-              <span class="pill">Python</span>
-              <span class="pill">SQL</span>
-              <span class="pill">JavaScript</span>
-              <span class="pill">TypeScript</span>
-              <span class="pill">OOP &amp; Collections</span>
-              <span class="pill">Multithreading</span>
-              <span class="pill">Exception Handling</span>
-            </div>
-          </article>
+          </div>
 
-          <article class="skill-card accent-emerald reveal">
-            <div class="skill-card-head">
-              <span class="skill-index">03</span>
-              <h3>Backend &amp; Frameworks</h3>
+          <div class="skill-cluster reveal">
+            <span class="cluster-label">03 &bull; Backend &amp; Frameworks</span>
+            <div class="floating-pills">
+              <span class="skill-orb" style="--d: 0.5s">Spring Boot</span>
+              <span class="skill-orb" style="--d: 1.1s">Spring Framework</span>
+              <span class="skill-orb" style="--d: 0.2s">Hibernate ORM</span>
+              <span class="skill-orb" style="--d: 0.7s">JDBC</span>
+              <span class="skill-orb" style="--d: 1.3s">Servlets &amp; JSP</span>
+              <span class="skill-orb" style="--d: 1.7s">REST APIs</span>
+              <span class="skill-orb" style="--d: 0.4s">Node.js</span>
             </div>
-            <div class="skill-pills">
-              <span class="pill">Spring Boot</span>
-              <span class="pill">Spring Framework</span>
-              <span class="pill">Hibernate ORM</span>
-              <span class="pill">JDBC</span>
-              <span class="pill">Servlets &amp; JSP</span>
-              <span class="pill">REST APIs</span>
-              <span class="pill">Node.js</span>
-            </div>
-          </article>
+          </div>
 
-          <article class="skill-card accent-plum reveal">
-            <div class="skill-card-head">
-              <span class="skill-index">04</span>
-              <h3>Frontend, Cloud &amp; Tools</h3>
+          <div class="skill-cluster reveal">
+            <span class="cluster-label">04 &bull; Frontend, Cloud &amp; Tools</span>
+            <div class="floating-pills">
+              <span class="skill-orb" style="--d: 0.1s">React.js</span>
+              <span class="skill-orb" style="--d: 0.6s">HTML5 &amp; CSS3</span>
+              <span class="skill-orb" style="--d: 1.2s">Bootstrap 5</span>
+              <span class="skill-orb orb-orange" style="--d: 0.3s">AWS</span>
+              <span class="skill-orb" style="--d: 0.9s">GitHub</span>
+              <span class="skill-orb" style="--d: 1.4s">Eclipse &amp; STS</span>
+              <span class="skill-orb" style="--d: 1.9s">VS Code</span>
             </div>
-            <div class="skill-pills">
-              <span class="pill">React.js</span>
-              <span class="pill">HTML5 &amp; CSS3</span>
-              <span class="pill">Bootstrap 5</span>
-              <span class="pill">AWS</span>
-              <span class="pill">GitHub</span>
-              <span class="pill">Eclipse</span>
-              <span class="pill">STS</span>
-              <span class="pill">VS Code</span>
-            </div>
-          </article>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Education, Internship & Certifications -->
+    <!-- Education & Experience (Floating 3D Timeline) -->
     <section id="background" class="section">
       <div class="container">
         <div class="section-header reveal">
           <div>
-            <span class="section-kicker">Credentials</span>
-            <h2 class="section-title">Education &amp; Experience</h2>
+            <span class="section-kicker">&bull; Credentials</span>
+            <h2 class="section-title">Education &amp; <span class="text-orange">Experience</span></h2>
             <p class="section-subtitle">
-              Academic excellence, AICTE internship, and verified certifications.
+              Academic foundation, AICTE internship, and verified certifications.
             </p>
           </div>
         </div>
 
-        <div class="timeline-grid">
-          <div class="timeline-card reveal">
-            <h3 class="timeline-heading">Education</h3>
+        <div class="timeline-float-grid">
+          <div class="float-3d-card tilt-card reveal" style="--float-delay: 0s">
+            <span class="card-badge">Education</span>
             <div class="timeline-item">
               <span class="timeline-meta">2020 – 2024 &bull; CGPA: 7.56</span>
               <h4>B.Tech, Electronics &amp; Communication Engineering</h4>
@@ -319,8 +279,8 @@
             </div>
           </div>
 
-          <div class="timeline-card reveal">
-            <h3 class="timeline-heading">Internship &amp; Certifications</h3>
+          <div class="float-3d-card tilt-card reveal" style="--float-delay: 1.2s">
+            <span class="card-badge">Internship &amp; Certifications</span>
             <div class="timeline-item">
               <span class="timeline-meta">Internship &bull; AICTE</span>
               <h4>Emerging Technologies (AI &amp; Cloud)</h4>
@@ -343,59 +303,61 @@
       </div>
     </section>
 
-    <!-- Luxury Split Contact Section -->
-    <section id="contact" class="section section-tinted">
+    <!-- Ultra-Stylish Floating Contact Section -->
+    <section id="contact" class="section section-soft">
       <div class="container">
-        <div class="contact-layout">
-          <div class="contact-dark-card reveal">
-            <span class="section-kicker-gold">Get in Touch</span>
-            <h2>Let's Build Something Classic Together</h2>
-            <p class="dark-sub">
+        <div class="contact-float-layout">
+          <div class="contact-info-stage reveal">
+            <span class="section-kicker">&bull; Connect</span>
+            <h2 class="section-title">Let's <span class="text-orange">Talk.</span></h2>
+            <p class="section-subtitle">
               Open to opportunities in software development, cloud contact
               centers (Dialogflow CX, Amazon Connect, Lex, IVR), and QA.
             </p>
 
-            <div class="contact-details">
-              <div class="contact-detail-item">
-                <span class="detail-label">Email</span>
-                <a href="mailto:dhanunjai88@gmail.com">dhanunjai88@gmail.com</a>
-              </div>
-              <div class="contact-detail-item">
-                <span class="detail-label">Phone</span>
-                <a href="tel:+919515072721">+91 9515072721</a>
-              </div>
-              <div class="contact-detail-item">
-                <span class="detail-label">Location</span>
-                <span>Hyderabad, India</span>
+            <div class="floating-contact-chips">
+              <a id="contact-email-link" href="mailto:dhanunjai88@gmail.com" class="contact-float-pill tilt-card">
+                <span class="pill-label">Email</span>
+                <strong id="contact-email-text">dhanunjai88@gmail.com</strong>
+              </a>
+              <a id="contact-phone-link" href="tel:+919515072721" class="contact-float-pill tilt-card">
+                <span class="pill-label">Mobile</span>
+                <strong id="contact-phone-text">+91 9515072721</strong>
+              </a>
+              <div class="contact-float-pill tilt-card">
+                <span class="pill-label">Location</span>
+                <strong id="contact-location-text">Hyderabad, India</strong>
               </div>
             </div>
 
             <div class="social-links">
               <a
+                id="contact-linkedin-link"
                 href="https://linkedin.com/in/dhanunjai-vamisetti-367778276"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn-glass"
+                class="social-pill"
               >
                 LinkedIn &nearr;
               </a>
               <a
+                id="contact-github-link"
                 href="https://github.com/Dhanunujai123"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn-glass"
+                class="social-pill"
               >
                 GitHub &nearr;
               </a>
             </div>
           </div>
 
-          <!-- Private Contact Form -->
-          <div class="contact-form-card reveal">
+          <!-- Floating Private Contact Form -->
+          <div class="contact-form-float tilt-card reveal">
             <h3>Send Your Contact Details</h3>
             <p class="form-note">
-              Share your Name, Mobile, and Gmail below. Your details are stored
-              privately and visible only to Dhanunjai.
+              Leave your Name, Mobile, and Gmail below. Stored privately and
+              visible only to Dhanunjai.
             </p>
 
             <form id="contact-form" novalidate>
@@ -445,8 +407,9 @@
                 ></textarea>
               </div>
 
-              <button type="submit" id="contact-submit" class="btn btn-navy btn-full">
-                Submit Contact Details &rarr;
+              <button type="submit" id="contact-submit" class="pill-cta pill-cta-full">
+                <span>Submit Contact Details</span>
+                <span class="pill-cta-circle">&rarr;</span>
               </button>
 
               <div id="contact-feedback" class="form-feedback" role="status" aria-live="polite"></div>
@@ -457,9 +420,21 @@
     </section>
   </main>
 
+  <!-- 3D Clickable Project Modal -->
+  <div id="project-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-3d-card">
+      <button type="button" id="modal-close" class="modal-close" aria-label="Close project details">&times;</button>
+      <div id="modal-category" class="project-category"></div>
+      <h3 id="modal-title"></h3>
+      <p id="modal-description"></p>
+      <div id="modal-tags" class="tags"></div>
+      <div id="modal-links" class="project-links"></div>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>&copy; <span id="year"></span> Dhanunjai Vamisetti. Crafted with precision.</p>
+      <p>&copy; <span id="year"></span> Dhanunjai Vamisetti. All rights reserved.</p>
       <a href="/admin.html" class="owner-link">Owner Login</a>
     </div>
   </footer>

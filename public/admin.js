@@ -302,12 +302,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
   checkAuth();
 
-  // Profile Photo Upload / Remove
+  // Profile Photo Upload / Remove & Profile Details Edit
+  const profileDetailsForm = document.getElementById('profile-details-form');
+  const profileDetailsFeedback = document.getElementById('profile-details-feedback');
+
   async function loadProfilePhoto() {
     try {
       const res = await fetch('/api/profile');
       if (!res.ok) return;
       const data = await res.json();
+
+      if (document.getElementById('prof-name')) {
+        document.getElementById('prof-name').value = data.fullName || '';
+        document.getElementById('prof-role').value = data.roleLine || '';
+        document.getElementById('prof-tagline').value = data.tagline || '';
+        document.getElementById('prof-email').value = data.email || '';
+        document.getElementById('prof-phone').value = data.phone || '';
+        document.getElementById('prof-location').value = data.location || '';
+        document.getElementById('prof-linkedin').value = data.linkedin || '';
+        document.getElementById('prof-github').value = data.github || '';
+      }
+
       if (data.profileImage) {
         photoPreview.src = data.profileImage;
         photoPreview.classList.remove('hidden');
@@ -321,6 +336,34 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch {
       // Ignore
     }
+  }
+
+  if (profileDetailsForm) {
+    profileDetailsForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMsg(profileDetailsFeedback);
+      const payload = {
+        fullName: document.getElementById('prof-name').value.trim(),
+        roleLine: document.getElementById('prof-role').value.trim(),
+        tagline: document.getElementById('prof-tagline').value.trim(),
+        email: document.getElementById('prof-email').value.trim(),
+        phone: document.getElementById('prof-phone').value.trim(),
+        location: document.getElementById('prof-location').value.trim(),
+        linkedin: document.getElementById('prof-linkedin').value.trim(),
+        github: document.getElementById('prof-github').value.trim(),
+      };
+      const res = await fetch('/api/admin/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.status === 401) return checkAuth();
+      if (res.ok) {
+        showMsg(profileDetailsFeedback, 'success', 'Profile details updated on your live portfolio!');
+      } else {
+        showMsg(profileDetailsFeedback, 'error', 'Could not update profile details.');
+      }
+    });
   }
 
   if (photoForm) {

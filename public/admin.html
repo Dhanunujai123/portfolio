@@ -22,8 +22,8 @@
         <span class="brand-name">Owner Portal</span>
       </a>
       <div class="admin-header-actions">
-        <a href="/" class="btn btn-glass btn-sm">View Portfolio &rarr;</a>
-        <button id="logout-btn" class="btn btn-gold btn-sm hidden" type="button">
+        <a href="/" class="btn-admin-outline">View Portfolio &rarr;</a>
+        <button id="logout-btn" class="btn-admin-primary hidden" type="button">
           Logout
         </button>
       </div>
@@ -77,7 +77,7 @@
             Manage Projects (<span id="projects-count">0</span>)
           </button>
           <button type="button" class="tab-btn" data-tab="profile-tab">
-            Profile Photo
+            Profile &amp; Photo
           </button>
         </div>
 
@@ -181,40 +181,85 @@
           </div>
         </div>
 
-        <!-- Tab 3: Profile Photo -->
+        <!-- Tab 3: Profile Photo & Details -->
         <div id="profile-tab" class="tab-panel hidden">
-          <div class="admin-form-card" style="max-width: 560px;">
-            <h2>Your Profile Photo</h2>
-            <p class="form-note">
-              Upload a PNG, JPG, or WebP portrait (max 2MB). It will appear
-              inside the hero frame on your live portfolio.
-            </p>
+          <div class="projects-admin-layout">
+            <div class="admin-form-card">
+              <h2>Your Profile Photo</h2>
+              <p class="form-note">
+                Upload a PNG, JPG, or WebP portrait (max 2MB). It will appear
+                inside the hero frame on your live portfolio.
+              </p>
 
-            <div class="photo-preview-box">
-              <img id="admin-photo-preview" class="hidden" alt="Current profile preview" />
-              <span id="admin-photo-empty">No custom photo uploaded (showing DV crest)</span>
+              <div class="photo-preview-box">
+                <img id="admin-photo-preview" class="hidden" alt="Current profile preview" />
+                <span id="admin-photo-empty">No custom photo uploaded (showing DV crest)</span>
+              </div>
+
+              <form id="photo-form">
+                <div class="form-group">
+                  <label for="photo-input">Choose Image File</label>
+                  <input
+                    type="file"
+                    id="photo-input"
+                    accept="image/png,image/jpeg,image/webp"
+                    required
+                  />
+                </div>
+                <div class="form-actions">
+                  <button type="submit" id="photo-upload-btn" class="btn-admin-primary">
+                    Upload Photo
+                  </button>
+                  <button type="button" id="photo-remove-btn" class="btn btn-danger hidden">
+                    Remove Photo
+                  </button>
+                </div>
+                <div id="photo-feedback" class="form-feedback"></div>
+              </form>
             </div>
 
-            <form id="photo-form">
-              <div class="form-group">
-                <label for="photo-input">Choose Image File</label>
-                <input
-                  type="file"
-                  id="photo-input"
-                  accept="image/png,image/jpeg,image/webp"
-                  required
-                />
-              </div>
-              <div class="form-actions">
-                <button type="submit" id="photo-upload-btn" class="btn btn-primary">
-                  Upload Photo
-                </button>
-                <button type="button" id="photo-remove-btn" class="btn btn-danger hidden">
-                  Remove Photo
-                </button>
-              </div>
-              <div id="photo-feedback" class="form-feedback"></div>
-            </form>
+            <div class="admin-form-card">
+              <h2>Edit Your Profile Details</h2>
+              <p class="form-note">
+                Only you can update your name, role, bio, and contact links.
+              </p>
+              <form id="profile-details-form">
+                <div class="form-group">
+                  <label for="prof-name">Full Name</label>
+                  <input type="text" id="prof-name" required />
+                </div>
+                <div class="form-group">
+                  <label for="prof-role">Role Eyebrow Line</label>
+                  <input type="text" id="prof-role" required />
+                </div>
+                <div class="form-group">
+                  <label for="prof-tagline">Hero Tagline</label>
+                  <textarea id="prof-tagline" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="prof-email">Email</label>
+                  <input type="email" id="prof-email" required />
+                </div>
+                <div class="form-group">
+                  <label for="prof-phone">Mobile Number</label>
+                  <input type="text" id="prof-phone" required />
+                </div>
+                <div class="form-group">
+                  <label for="prof-location">Location</label>
+                  <input type="text" id="prof-location" required />
+                </div>
+                <div class="form-group">
+                  <label for="prof-linkedin">LinkedIn URL</label>
+                  <input type="url" id="prof-linkedin" />
+                </div>
+                <div class="form-group">
+                  <label for="prof-github">GitHub URL</label>
+                  <input type="url" id="prof-github" />
+                </div>
+                <button type="submit" class="btn-admin-primary">Save Profile Details</button>
+                <div id="profile-details-feedback" class="form-feedback"></div>
+              </form>
+            </div>
           </div>
         </div>
       </section>

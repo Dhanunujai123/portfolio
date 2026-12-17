@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', updateScrollProgress, { passive: true });
   updateScrollProgress();
 
-  // ---- 2. Interactive 3D Canvas (Wireframe Polyhedron + 3D Particle Field) ----
+  // ---- 2. Subtle 3D Geometric Mesh Canvas (Light Studio Theme) ----
   const canvas = document.getElementById('bg-3d-canvas');
   if (canvas && canvas.getContext) {
     const ctx = canvas.getContext('2d');
@@ -39,7 +39,6 @@ document.addEventListener('DOMContentLoaded', () => {
       { passive: true }
     );
 
-    // Build 3D Icosahedron vertices & edges
     const phi = (1 + Math.sqrt(5)) / 2;
     const rawVerts = [
       [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
@@ -59,22 +58,11 @@ document.addEventListener('DOMContentLoaded', () => {
       [7, 6], [6, 10], [10, 2], [2, 11], [11, 4],
     ];
 
-    // 3D Starfield particles
-    const particles = Array.from({ length: 75 }, () => ({
-      x: (Math.random() - 0.5) * 1600,
-      y: (Math.random() - 0.5) * 1200,
-      z: Math.random() * 900 + 100,
-      r: Math.random() * 1.8 + 0.6,
-      color: Math.random() > 0.5 ? 'rgba(34, 211, 238, 0.55)' : 'rgba(168, 85, 247, 0.5)',
-    }));
-
     function rotatePoint([x, y, z], ax, ay) {
-      // Rotate around Y
       const cosY = Math.cos(ay);
       const sinY = Math.sin(ay);
       const x1 = x * cosY - z * sinY;
       const z1 = x * sinY + z * cosY;
-      // Rotate around X
       const cosX = Math.cos(ax);
       const sinX = Math.sin(ax);
       const y2 = y * cosX - z1 * sinX;
@@ -85,56 +73,36 @@ document.addEventListener('DOMContentLoaded', () => {
     let t = 0;
     function render3D() {
       ctx.clearRect(0, 0, width, height);
-      t += 0.004;
+      t += 0.0035;
 
-      // Draw 3D particles with scroll & mouse parallax
-      const fov = 500;
-      for (const p of particles) {
-        p.z -= 0.45;
-        if (p.z < 60) p.z = 1000;
-        const px = p.x - mouseX * 45;
-        const py = p.y - mouseY * 35 - scrollRatio * 240;
-        const scale = fov / p.z;
-        const sx = width / 2 + px * scale;
-        const sy = height / 2 + ((py % 1000) + 1000) % 1000 - 500;
-        if (sx >= 0 && sx <= width && sy >= 0 && sy <= height) {
-          ctx.beginPath();
-          ctx.arc(sx, sy, p.r * scale, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.fill();
-        }
-      }
-
-      // Draw 3D Wireframe Icosahedron (reacts to scroll + mouse)
-      const ax = t * 0.7 + scrollRatio * Math.PI * 1.4 + mouseY * 0.35;
+      const fov = 520;
+      const ax = t * 0.6 + scrollRatio * Math.PI * 1.4 + mouseY * 0.35;
       const ay = t + scrollRatio * Math.PI * 1.8 + mouseX * 0.45;
-      const radius = Math.min(width, height) * 0.24;
-      const cx = width * 0.78;
-      const cy = height * 0.45 - scrollRatio * 120;
+      const radius = Math.min(width, height) * 0.25;
+      const cx = width * 0.72;
+      const cy = height * 0.46 - scrollRatio * 120;
 
       const projected = rawVerts.map((v) => {
         const [rx, ry, rz] = rotatePoint(v, ax, ay);
-        const scale = fov / (fov + rz * radius + 260);
+        const scale = fov / (fov + rz * radius + 280);
         return [cx + rx * radius * scale, cy + ry * radius * scale, rz];
       });
 
-      ctx.lineWidth = 1.1;
+      ctx.lineWidth = 1;
       for (const [i, j] of edges) {
-        const [x1, y1, z1] = projected[i];
-        const [x2, y2, z2] = projected[j];
-        const alpha = Math.max(0.06, 0.26 - ((z1 + z2) / 2) * 0.1);
-        ctx.strokeStyle = `rgba(99, 102, 241, ${alpha.toFixed(2)})`;
+        const [x1, y1] = projected[i];
+        const [x2, y2] = projected[j];
+        ctx.strokeStyle = 'rgba(249, 115, 22, 0.14)';
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
         ctx.stroke();
       }
 
-      for (const [vx, vy, vz] of projected) {
-        const alpha = Math.max(0.15, 0.65 - vz * 0.25);
+      for (const [vx, vy] of projected) {
         ctx.beginPath();
-        ctx.arc(vx, vy, 2.4, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(34, 211, 238, ${alpha.toFixed(2)})`;
+        ctx.arc(vx, vy, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.28)';
         ctx.fill();
       }
 
@@ -144,23 +112,20 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ---- 3. 3D Mouse Tilt Helper ----
-  function attach3DTilt(el, maxTilt = 10) {
+  function attach3DTilt(el, maxTilt = 8) {
     if (!el) return;
     el.addEventListener('mousemove', (e) => {
       const rect = el.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width - 0.5;
       const y = (e.clientY - rect.top) / rect.height - 0.5;
-      const rotateY = x * maxTilt * 2;
-      const rotateX = -y * maxTilt * 2;
-      el.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+      el.style.transform = `perspective(1000px) rotateX(${(-y * maxTilt * 2).toFixed(2)}deg) rotateY(${(x * maxTilt * 2).toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
     });
     el.addEventListener('mouseleave', () => {
-      el.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      el.style.transform = '';
     });
   }
 
-  attach3DTilt(document.getElementById('portrait-3d-card'), 9);
-  document.querySelectorAll('.skill-card').forEach((card) => attach3DTilt(card, 6));
+  document.querySelectorAll('.tilt-card').forEach((el) => attach3DTilt(el, 7));
 
   // ---- 4. Mobile Menu Toggle ----
   const menuToggle = document.getElementById('menu-toggle');
@@ -170,7 +135,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const isOpen = navMenu.classList.toggle('open');
       menuToggle.setAttribute('aria-expanded', String(isOpen));
     });
-
     navMenu.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => {
         navMenu.classList.remove('open');
@@ -179,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ---- 5. 3D Scroll Reveal Animation ----
+  // ---- 5. 3D Scroll Reveal ----
   const revealEls = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
@@ -198,7 +162,62 @@ document.addEventListener('DOMContentLoaded', () => {
     revealEls.forEach((el) => el.classList.add('visible'));
   }
 
-  // ---- 6. Load Projects Dynamically + 3D Tilt ----
+  // ---- 6. Clickable 3D Project Modal ----
+  const modal = document.getElementById('project-modal');
+  const modalClose = document.getElementById('modal-close');
+  const modalCategory = document.getElementById('modal-category');
+  const modalTitle = document.getElementById('modal-title');
+  const modalDesc = document.getElementById('modal-description');
+  const modalTags = document.getElementById('modal-tags');
+  const modalLinks = document.getElementById('modal-links');
+
+  function openProjectModal(project) {
+    modalCategory.textContent = project.category;
+    modalTitle.textContent = project.title;
+    modalDesc.textContent = project.description;
+
+    modalTags.innerHTML = '';
+    (project.tags || []).forEach((t) => {
+      const span = document.createElement('span');
+      span.className = 'tag';
+      span.textContent = t;
+      modalTags.appendChild(span);
+    });
+
+    modalLinks.innerHTML = '';
+    if (project.github) {
+      const gh = document.createElement('a');
+      gh.href = project.github;
+      gh.target = '_blank';
+      gh.rel = 'noopener noreferrer';
+      gh.textContent = 'View on GitHub ↗';
+      modalLinks.appendChild(gh);
+    }
+    if (project.live) {
+      const live = document.createElement('a');
+      live.href = project.live;
+      live.target = '_blank';
+      live.rel = 'noopener noreferrer';
+      live.textContent = 'Open Live Demo ↗';
+      modalLinks.appendChild(live);
+    }
+
+    modal.classList.remove('hidden');
+  }
+
+  if (modalClose) {
+    modalClose.addEventListener('click', () => modal.classList.add('hidden'));
+  }
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.add('hidden');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') modal.classList.add('hidden');
+    });
+  }
+
+  // ---- 7. Load Projects Dynamically ----
   const projectsGrid = document.getElementById('projects-grid');
   const filterBar = document.getElementById('project-filters');
   let allProjects = [];
@@ -206,7 +225,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderProjects(projects) {
     projectsGrid.innerHTML = '';
-
     const filtered =
       activeCategory === 'All'
         ? projects
@@ -220,9 +238,11 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    filtered.forEach((project) => {
+    filtered.forEach((project, idx) => {
       const card = document.createElement('article');
-      card.className = 'project-card';
+      card.className = 'project-float-card';
+      card.style.setProperty('--float-delay', `${(idx * 0.6).toFixed(1)}s`);
+      card.tabIndex = 0;
 
       const top = document.createElement('div');
       const category = document.createElement('div');
@@ -246,34 +266,22 @@ document.addEventListener('DOMContentLoaded', () => {
         span.textContent = tagText;
         tagsWrap.appendChild(span);
       });
-      bottom.appendChild(tagsWrap);
 
-      if (project.github || project.live) {
-        const linksWrap = document.createElement('div');
-        linksWrap.className = 'project-links';
+      const hint = document.createElement('span');
+      hint.className = 'click-hint';
+      hint.textContent = 'Click for 3D details →';
 
-        if (project.github) {
-          const gh = document.createElement('a');
-          gh.href = project.github;
-          gh.target = '_blank';
-          gh.rel = 'noopener noreferrer';
-          gh.textContent = 'GitHub →';
-          linksWrap.appendChild(gh);
-        }
-
-        if (project.live) {
-          const live = document.createElement('a');
-          live.href = project.live;
-          live.target = '_blank';
-          live.rel = 'noopener noreferrer';
-          live.textContent = 'Live Demo →';
-          linksWrap.appendChild(live);
-        }
-
-        bottom.appendChild(linksWrap);
-      }
-
+      bottom.append(tagsWrap, hint);
       card.append(top, bottom);
+
+      card.addEventListener('click', () => openProjectModal(project));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openProjectModal(project);
+        }
+      });
+
       attach3DTilt(card, 7);
       projectsGrid.appendChild(card);
     });
@@ -282,7 +290,6 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderFilters(projects) {
     filterBar.innerHTML = '';
     const categories = ['All', ...new Set(projects.map((p) => p.category))];
-
     categories.forEach((cat) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -302,7 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function loadProjects() {
     try {
       const res = await fetch('/api/projects');
-      if (!res.ok) throw new Error('Failed to load');
+      if (!res.ok) throw new Error('Failed');
       const data = await res.json();
       allProjects = data.projects || [];
       renderFilters(allProjects);
@@ -315,31 +322,50 @@ document.addEventListener('DOMContentLoaded', () => {
       projectsGrid.appendChild(err);
     }
   }
-
   loadProjects();
 
-  // ---- 7. Profile Photo + Direct Owner Photo Change on Hero ----
+  // ---- 8. Load Profile Details & Photo ----
   const imgEl = document.getElementById('profile-photo');
   const fallbackEl = document.getElementById('portrait-fallback');
   const ownerPhotoBar = document.getElementById('owner-photo-bar');
   const quickPhotoInput = document.getElementById('quick-photo-input');
   const quickPhotoBtn = document.getElementById('quick-photo-btn');
 
-  async function loadProfilePhoto() {
-    if (!imgEl || !fallbackEl) return;
+  async function loadProfile() {
     try {
       const res = await fetch('/api/profile');
       if (!res.ok) return;
-      const data = await res.json();
-      if (data.profileImage) {
-        imgEl.src = data.profileImage;
+      const p = await res.json();
+
+      if (p.fullName) document.getElementById('nav-brand-name').textContent = p.fullName;
+      if (p.roleLine) document.getElementById('hero-role-line').textContent = p.roleLine;
+      if (p.tagline) document.getElementById('hero-tagline').textContent = p.tagline;
+      if (p.phone) {
+        const navPhone = document.getElementById('nav-phone');
+        const cPhoneLink = document.getElementById('contact-phone-link');
+        const cPhoneText = document.getElementById('contact-phone-text');
+        navPhone.textContent = p.phone;
+        navPhone.href = `tel:${p.phone}`;
+        cPhoneLink.href = `tel:${p.phone}`;
+        cPhoneText.textContent = p.phone;
+      }
+      if (p.email) {
+        document.getElementById('contact-email-link').href = `mailto:${p.email}`;
+        document.getElementById('contact-email-text').textContent = p.email;
+      }
+      if (p.location) document.getElementById('contact-location-text').textContent = p.location;
+      if (p.linkedin) document.getElementById('contact-linkedin-link').href = p.linkedin;
+      if (p.github) document.getElementById('contact-github-link').href = p.github;
+
+      if (p.profileImage && imgEl && fallbackEl) {
+        imgEl.src = p.profileImage;
         imgEl.onload = () => {
           imgEl.classList.remove('hidden');
           fallbackEl.classList.add('hidden');
         };
       }
     } catch {
-      // Keep fallback crest
+      // Keep defaults
     }
   }
 
@@ -347,9 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!ownerPhotoBar || !quickPhotoBtn || !quickPhotoInput) return;
     try {
       const res = await fetch('/api/admin/me');
-      if (res.ok) {
-        ownerPhotoBar.classList.remove('hidden');
-      }
+      if (res.ok) ownerPhotoBar.classList.remove('hidden');
     } catch {
       // Not owner
     }
@@ -371,18 +395,16 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify({ dataUrl: reader.result }),
         });
         quickPhotoBtn.textContent = 'Add / Change Photo';
-        if (uploadRes.ok) {
-          await loadProfilePhoto();
-        }
+        if (uploadRes.ok) await loadProfile();
       };
       reader.readAsDataURL(file);
     });
   }
 
-  loadProfilePhoto();
+  loadProfile();
   checkOwnerQuickPhoto();
 
-  // ---- 8. Contact Form Submission ----
+  // ---- 9. Contact Form Submission ----
   const contactForm = document.getElementById('contact-form');
   const submitBtn = document.getElementById('contact-submit');
   const feedbackEl = document.getElementById('contact-feedback');
@@ -409,21 +431,17 @@ document.addEventListener('DOMContentLoaded', () => {
         showFeedback('error', 'Please enter your full name.');
         return;
       }
-
       const digits = payload.mobile.replace(/[\s\-+()]/g, '');
       if (!/^\d{10,15}$/.test(digits)) {
         showFeedback('error', 'Please enter a valid 10–15 digit mobile number.');
         return;
       }
-
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
         showFeedback('error', 'Please enter a valid Gmail or email address.');
         return;
       }
 
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Submitting...';
-
       try {
         const res = await fetch('/api/contact', {
           method: 'POST',
@@ -431,7 +449,6 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify(payload),
         });
         const data = await res.json();
-
         if (!res.ok) {
           showFeedback('error', data.error || 'Could not submit your details.');
         } else {
@@ -442,7 +459,6 @@ document.addEventListener('DOMContentLoaded', () => {
         showFeedback('error', 'Network error. Please try again.');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Submit Contact Details →';
       }
     });
   }

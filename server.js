@@ -242,10 +242,51 @@ const server = http.createServer(async (req, res) => {
   try {
     // ---- PUBLIC API: GET /api/profile ----
     if (pathname === '/api/profile' && method === 'GET') {
-      const row = db
-        .prepare("SELECT value FROM settings WHERE key = 'profile_image'")
-        .get();
-      return sendJson(res, 200, { profileImage: row ? row.value : '' });
+      const rows = db.prepare('SELECT key, value FROM settings').all();
+      const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+      return sendJson(res, 200, {
+        profileImage: map.profile_image || '',
+        fullName: map.full_name || 'Dhanunjai Vamisetti',
+        roleLine: map.role_line || 'Intern • Software & Conversational AI',
+        heroHeadline: map.hero_headline || 'Building systems with quiet precision.',
+        tagline:
+          map.tagline ||
+          'Electronics & Communication Engineering graduate crafting reliable Java & Spring Boot backends, responsive web apps, and Dialogflow CX, Amazon Connect & IVR solutions.',
+        email: map.email || 'dhanunjai88@gmail.com',
+        phone: map.phone || '+91 9515072721',
+        location: map.location || 'Hyderabad, India',
+        linkedin: map.linkedin || 'https://linkedin.com/in/dhanunjai-vamisetti-367778276',
+        github: map.github || 'https://github.com/Dhanunujai123',
+      });
+    }
+
+    // ---- ADMIN ONLY: PUT /api/admin/profile ----
+    if (pathname === '/api/admin/profile' && method === 'PUT') {
+      const admin = getAuthenticatedAdmin(req);
+      if (!admin) {
+        return sendJson(res, 401, { error: 'Unauthorized. Owner login required.' });
+      }
+      const body = await readJsonBody(req);
+      const allowedKeys = [
+        ['fullName', 'full_name'],
+        ['roleLine', 'role_line'],
+        ['heroHeadline', 'hero_headline'],
+        ['tagline', 'tagline'],
+        ['email', 'email'],
+        ['phone', 'phone'],
+        ['location', 'location'],
+        ['linkedin', 'linkedin'],
+        ['github', 'github'],
+      ];
+      const upsert = db.prepare(
+        'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+      );
+      for (const [jsonKey, dbKey] of allowedKeys) {
+        if (typeof body[jsonKey] === 'string') {
+          upsert.run(dbKey, body[jsonKey].trim().slice(0, 500));
+        }
+      }
+      return sendJson(res, 200, { success: true });
     }
 
     // ---- ADMIN ONLY: POST /api/admin/profile-photo ----
