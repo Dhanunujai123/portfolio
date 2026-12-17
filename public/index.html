@@ -17,7 +17,7 @@
   />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#0F1E36" />
+  <meta name="theme-color" content="#05070E" />
 
   <!-- Classic Editorial & Modern Sans Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,6 +30,9 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+  <canvas id="bg-3d-canvas" aria-hidden="true"></canvas>
+
   <!-- Sticky Glass Navigation -->
   <header class="site-header">
     <div class="container nav-inner">
@@ -113,9 +116,20 @@
           </div>
         </div>
 
-        <!-- Editorial Portrait Frame -->
+        <!-- Editorial 3D Portrait Frame -->
         <div class="hero-portrait-wrap reveal">
-          <div class="portrait-frame">
+          <div class="portrait-frame tilt-card" id="portrait-3d-card">
+            <div class="owner-photo-bar hidden" id="owner-photo-bar">
+              <input
+                type="file"
+                id="quick-photo-input"
+                accept="image/png,image/jpeg,image/webp"
+                class="hidden"
+              />
+              <button type="button" id="quick-photo-btn" class="photo-action-btn">
+                Add / Change Photo
+              </button>
+            </div>
             <div class="portrait-arch" id="hero-portrait">
               <!-- Fallback Royal Crest (replaced automatically when owner uploads a photo) -->
               <div class="portrait-fallback" id="portrait-fallback">

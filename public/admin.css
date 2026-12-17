@@ -31,17 +31,18 @@
 .login-card {
   max-width: 440px;
   margin: 40px auto;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--accent);
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border-glass);
+  border-top: 3px solid var(--cyan);
   border-radius: var(--radius);
   padding: 36px 32px;
-  box-shadow: var(--shadow-sm);
 }
 
 .login-card h1 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 1.8rem;
+  color: var(--text-main);
   margin-bottom: 8px;
 }
 
@@ -49,7 +50,7 @@
   display: flex;
   gap: 12px;
   margin-bottom: 28px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-glass);
   padding-bottom: 14px;
   flex-wrap: wrap;
 }
@@ -59,18 +60,18 @@
   font-family: var(--font-sans);
   font-size: 0.92rem;
   font-weight: 600;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--muted);
-  border-radius: 6px;
+  border: 1px solid var(--border-glass);
+  background: var(--surface-glass);
+  color: var(--text-muted);
+  border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .tab-btn.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--indigo), var(--cyan));
+  border-color: transparent;
+  color: #05070E;
 }
 
 .panel-header {
@@ -85,8 +86,9 @@
 .panel-header h2,
 .admin-form-card h2,
 .list-heading {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 1.45rem;
+  color: var(--text-main);
   margin-bottom: 6px;
 }
 
@@ -97,11 +99,11 @@
 }
 
 .admin-item-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
   border-radius: var(--radius);
   padding: 20px 24px;
-  box-shadow: var(--shadow-sm);
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -115,21 +117,22 @@
 }
 
 .admin-item-body h3 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 1.15rem;
+  color: var(--text-main);
   margin-bottom: 4px;
 }
 
 .admin-meta {
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  color: var(--accent);
+  color: var(--cyan);
   margin-bottom: 8px;
 }
 
 .admin-item-body p {
   font-size: 0.92rem;
-  color: var(--muted);
+  color: var(--text-muted);
   margin-bottom: 8px;
 }
 
@@ -142,7 +145,7 @@
 }
 
 .contact-meta-row a {
-  color: var(--accent);
+  color: var(--cyan);
   font-weight: 500;
   text-decoration: none;
 }
@@ -164,11 +167,11 @@
 }
 
 .admin-form-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
   border-radius: var(--radius);
   padding: 26px;
-  box-shadow: var(--shadow-sm);
 }
 
 .form-actions {
