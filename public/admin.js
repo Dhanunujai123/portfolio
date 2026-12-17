@@ -1,0 +1,297 @@
+document.addEventListener('DOMContentLoaded', () => {
+  const loginView = document.getElementById('login-view');
+  const dashboardView = document.getElementById('dashboard-view');
+  const logoutBtn = document.getElementById('logout-btn');
+  const loginForm = document.getElementById('login-form');
+  const loginError = document.getElementById('login-error');
+
+  const contactsList = document.getElementById('contacts-list');
+  const contactsCount = document.getElementById('contacts-count');
+  const refreshContactsBtn = document.getElementById('refresh-contacts');
+
+  const adminProjectsList = document.getElementById('admin-projects-list');
+  const projectsCount = document.getElementById('projects-count');
+  const projectForm = document.getElementById('project-form');
+  const projectFormTitle = document.getElementById('project-form-title');
+  const projectCancelBtn = document.getElementById('project-cancel');
+  const projectFeedback = document.getElementById('project-feedback');
+
+  function showMsg(el, type, text) {
+    el.className = `form-feedback ${type}`;
+    el.textContent = text;
+  }
+
+  function clearMsg(el) {
+    el.className = 'form-feedback';
+    el.textContent = '';
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.remove('hidden');
+    });
+  });
+
+  async function checkAuth() {
+    try {
+      const res = await fetch('/api/admin/me');
+      if (res.ok) {
+        loginView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        logoutBtn.classList.remove('hidden');
+        await Promise.all([loadContacts(), loadProjects()]);
+      } else {
+        loginView.classList.remove('hidden');
+        dashboardView.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+      }
+    } catch {
+      loginView.classList.remove('hidden');
+    }
+  }
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearMsg(loginError);
+
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showMsg(loginError, 'error', data.error || 'Login failed.');
+        return;
+      }
+      loginForm.reset();
+      await checkAuth();
+    } catch {
+      showMsg(loginError, 'error', 'Network error while signing in.');
+    }
+  });
+
+  logoutBtn.addEventListener('click', async () => {
+    await fetch('/api/admin/logout', { method: 'POST' });
+    await checkAuth();
+  });
+
+  // Load Private Contacts
+  async function loadContacts() {
+    contactsList.innerHTML = '';
+    const res = await fetch('/api/admin/contacts');
+    if (res.status === 401) return checkAuth();
+    const data = await res.json();
+    const contacts = data.contacts || [];
+    contactsCount.textContent = String(contacts.length);
+
+    if (contacts.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'loading-state';
+      empty.textContent = 'No contact inquiries yet.';
+      contactsList.appendChild(empty);
+      return;
+    }
+
+    contacts.forEach((c) => {
+      const card = document.createElement('article');
+      card.className = 'admin-item-card';
+
+      const body = document.createElement('div');
+      body.className = 'admin-item-body';
+
+      const name = document.createElement('h3');
+      name.textContent = c.name;
+
+      const date = document.createElement('div');
+      date.className = 'admin-meta';
+      date.textContent = `Submitted: ${c.created_at} UTC`;
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'contact-meta-row';
+
+      const phoneLink = document.createElement('a');
+      phoneLink.href = `tel:${c.mobile}`;
+      phoneLink.textContent = `Mobile: ${c.mobile}`;
+
+      const emailLink = document.createElement('a');
+      emailLink.href = `mailto:${c.email}`;
+      emailLink.textContent = `Email: ${c.email}`;
+
+      metaRow.append(phoneLink, emailLink);
+      body.append(name, date, metaRow);
+
+      if (c.message) {
+        const msg = document.createElement('p');
+        msg.textContent = c.message;
+        body.appendChild(msg);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'admin-item-actions';
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-danger btn-sm';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', async () => {
+        if (!confirm(`Delete inquiry from ${c.name}?`)) return;
+        await fetch(`/api/admin/contacts/${c.id}`, { method: 'DELETE' });
+        loadContacts();
+      });
+
+      actions.appendChild(delBtn);
+      card.append(body, actions);
+      contactsList.appendChild(card);
+    });
+  }
+
+  refreshContactsBtn.addEventListener('click', loadContacts);
+
+  // Load & Manage Projects
+  async function loadProjects() {
+    adminProjectsList.innerHTML = '';
+    const res = await fetch('/api/projects');
+    const data = await res.json();
+    const projects = data.projects || [];
+    projectsCount.textContent = String(projects.length);
+
+    if (projects.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'loading-state';
+      empty.textContent = 'No projects published yet.';
+      adminProjectsList.appendChild(empty);
+      return;
+    }
+
+    projects.forEach((p) => {
+      const card = document.createElement('article');
+      card.className = 'admin-item-card';
+
+      const body = document.createElement('div');
+      body.className = 'admin-item-body';
+
+      const cat = document.createElement('div');
+      cat.className = 'admin-meta';
+      cat.textContent = p.category;
+
+      const title = document.createElement('h3');
+      title.textContent = p.title;
+
+      const desc = document.createElement('p');
+      desc.textContent = p.description;
+
+      const tags = document.createElement('div');
+      tags.className = 'tags';
+      (p.tags || []).forEach((t) => {
+        const span = document.createElement('span');
+        span.className = 'tag';
+        span.textContent = t;
+        tags.appendChild(span);
+      });
+
+      body.append(cat, title, desc, tags);
+
+      const actions = document.createElement('div');
+      actions.className = 'admin-item-actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn btn-outline btn-sm';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => {
+        document.getElementById('project-id').value = p.id;
+        document.getElementById('proj-category').value = p.category;
+        document.getElementById('proj-title').value = p.title;
+        document.getElementById('proj-description').value = p.description;
+        document.getElementById('proj-tags').value = (p.tags || []).join(', ');
+        document.getElementById('proj-github').value = p.github || '';
+        document.getElementById('proj-live').value = p.live || '';
+        projectFormTitle.textContent = 'Edit Project';
+        projectCancelBtn.classList.remove('hidden');
+        clearMsg(projectFeedback);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-danger btn-sm';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', async () => {
+        if (!confirm(`Delete project "${p.title}"?`)) return;
+        const delRes = await fetch(`/api/projects/${p.id}`, { method: 'DELETE' });
+        if (delRes.status === 401) return checkAuth();
+        loadProjects();
+      });
+
+      actions.append(editBtn, delBtn);
+      card.append(body, actions);
+      adminProjectsList.appendChild(card);
+    });
+  }
+
+  function resetProjectForm() {
+    projectForm.reset();
+    document.getElementById('project-id').value = '';
+    projectFormTitle.textContent = 'Add New Project';
+    projectCancelBtn.classList.add('hidden');
+  }
+
+  projectCancelBtn.addEventListener('click', () => {
+    resetProjectForm();
+    clearMsg(projectFeedback);
+  });
+
+  projectForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearMsg(projectFeedback);
+
+    const id = document.getElementById('project-id').value;
+    const payload = {
+      category: document.getElementById('proj-category').value.trim(),
+      title: document.getElementById('proj-title').value.trim(),
+      description: document.getElementById('proj-description').value.trim(),
+      tags: document.getElementById('proj-tags').value.trim(),
+      github: document.getElementById('proj-github').value.trim(),
+      live: document.getElementById('proj-live').value.trim(),
+    };
+
+    const url = id ? `/api/projects/${id}` : '/api/projects';
+    const method = id ? 'PUT' : 'POST';
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.status === 401) return checkAuth();
+      const data = await res.json();
+
+      if (!res.ok) {
+        showMsg(projectFeedback, 'error', data.error || 'Could not save project.');
+        return;
+      }
+
+      showMsg(
+        projectFeedback,
+        'success',
+        id ? 'Project updated on your live portfolio!' : 'New project published to your portfolio!'
+      );
+      resetProjectForm();
+      await loadProjects();
+    } catch {
+      showMsg(projectFeedback, 'error', 'Network error while saving project.');
+    }
+  });
+
+  checkAuth();
+});

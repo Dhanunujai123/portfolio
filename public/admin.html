@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Portal | Dhanunjai Vamisetti</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-crest">DV</span>
+        <span class="brand-name">Owner Portal</span>
+      </a>
+      <div class="admin-header-actions">
+        <a href="/" class="btn btn-outline btn-sm">View Portfolio &rarr;</a>
+        <button id="logout-btn" class="btn btn-primary btn-sm hidden" type="button">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="container">
+      <!-- Login View -->
+      <section id="login-view" class="login-card">
+        <span class="section-kicker">Restricted Access</span>
+        <h1>Owner Sign In</h1>
+        <p class="form-note">
+          Only Dhanunjai Vamisetti can manage projects and view private contact
+          inquiries.
+        </p>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-username">Username</label>
+            <input
+              type="text"
+              id="login-username"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input
+              type="password"
+              id="login-password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button type="submit" id="login-submit" class="btn btn-primary btn-full">
+            Sign In
+          </button>
+          <div id="login-error" class="form-feedback" role="alert"></div>
+        </form>
+      </section>
+
+      <!-- Dashboard View -->
+      <section id="dashboard-view" class="hidden">
+        <div class="dashboard-tabs">
+          <button type="button" class="tab-btn active" data-tab="contacts-tab">
+            Contact Inquiries (<span id="contacts-count">0</span>)
+          </button>
+          <button type="button" class="tab-btn" data-tab="projects-tab">
+            Manage Projects (<span id="projects-count">0</span>)
+          </button>
+        </div>
+
+        <!-- Tab 1: Private Contact Inquiries -->
+        <div id="contacts-tab" class="tab-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Private Contact Inbox</h2>
+              <p class="section-subtitle">
+                People who submitted their Name, Mobile, and Gmail on your portfolio.
+              </p>
+            </div>
+            <button type="button" id="refresh-contacts" class="btn btn-outline btn-sm">
+              Refresh
+            </button>
+          </div>
+          <div id="contacts-list" class="admin-list"></div>
+        </div>
+
+        <!-- Tab 2: Manage Projects -->
+        <div id="projects-tab" class="tab-panel hidden">
+          <div class="projects-admin-layout">
+            <div class="admin-form-card">
+              <h2 id="project-form-title">Add New Project</h2>
+              <form id="project-form">
+                <input type="hidden" id="project-id" value="" />
+
+                <div class="form-group">
+                  <label for="proj-category">Category *</label>
+                  <input
+                    type="text"
+                    id="proj-category"
+                    placeholder="e.g., Conversational AI & IVR"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="proj-title">Project Title *</label>
+                  <input
+                    type="text"
+                    id="proj-title"
+                    placeholder="e.g., Amazon Connect Customer Support Bot"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="proj-description">Description *</label>
+                  <textarea
+                    id="proj-description"
+                    rows="4"
+                    placeholder="Describe what you built, tools used, and outcome..."
+                    required
+                  ></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="proj-tags">Skills / Tags (comma-separated)</label>
+                  <input
+                    type="text"
+                    id="proj-tags"
+                    placeholder="Dialogflow CX, Amazon Connect, IVR"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="proj-github">GitHub URL (Optional)</label>
+                  <input
+                    type="url"
+                    id="proj-github"
+                    placeholder="https://github.com/Dhanunujai123/..."
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="proj-live">Live Demo URL (Optional)</label>
+                  <input
+                    type="url"
+                    id="proj-live"
+                    placeholder="https://..."
+                  />
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" id="project-submit" class="btn btn-primary">
+                    Save Project
+                  </button>
+                  <button type="button" id="project-cancel" class="btn btn-outline hidden">
+                    Cancel Edit
+                  </button>
+                </div>
+                <div id="project-feedback" class="form-feedback"></div>
+              </form>
+            </div>
+
+            <div>
+              <h2 class="list-heading">Published Projects</h2>
+              <div id="admin-projects-list" class="admin-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/admin.js"></script>
+</body>
+</html>
