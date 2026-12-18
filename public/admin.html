@@ -13,6 +13,7 @@
   />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/admin.css" />
+  <script src="/theme.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -22,6 +23,13 @@
         <span class="brand-name">Owner Portal</span>
       </a>
       <div class="admin-header-actions">
+        <div class="theme-switcher">
+          <button type="button" id="theme-switcher-btn" class="theme-btn" aria-label="Change color theme">
+            <span class="theme-swatch-dot"></span>
+            <span>Theme</span>
+          </button>
+          <div id="theme-popover" class="theme-popover hidden" role="menu"></div>
+        </div>
         <a href="/" class="btn-admin-outline">View Portfolio &rarr;</a>
         <button id="logout-btn" class="btn-admin-primary hidden" type="button">
           Logout
@@ -215,6 +223,26 @@
                   </button>
                 </div>
                 <div id="photo-feedback" class="form-feedback"></div>
+              </form>
+
+              <hr style="margin: 26px 0; border: none; border-top: 1px solid var(--border);" />
+
+              <h2>Resume PDF</h2>
+              <p class="form-note">
+                Upload your Resume PDF (max 5MB). Visitors and you can download
+                it, while only you can update or delete it.
+              </p>
+              <form id="admin-resume-form">
+                <div class="form-group">
+                  <label for="admin-resume-input">Choose Resume PDF</label>
+                  <input type="file" id="admin-resume-input" accept="application/pdf" required />
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn-admin-primary">Upload / Update Resume</button>
+                  <a id="admin-resume-download" href="#" download class="btn-admin-outline hidden">Download Resume</a>
+                  <button type="button" id="admin-resume-delete" class="btn btn-danger hidden">Delete Resume</button>
+                </div>
+                <div id="admin-resume-feedback" class="form-feedback"></div>
               </form>
             </div>
 

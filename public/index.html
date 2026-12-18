@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dhanunjai Vamisetti | 3D Interactive Portfolio</title>
+  <title>DHANUNJAI VAMISETTI | Portfolio</title>
   <meta
     name="description"
-    content="Portfolio of Dhanunjai Vamisetti — Intern skilled in Java, Spring Boot, Python, React, AWS, Dialogflow CX, Amazon Connect, Amazon Lex, IVR, and Manual Testing."
+    content="Portfolio of Dhanunjai Vamisetti — B.Tech ECE Graduate skilled in Java, Spring Boot, Python, React, Angular, AWS, Dialogflow CX, Amazon Connect, Amazon Lex, IVR, and Manual Testing."
   />
-  <meta property="og:title" content="Dhanunjai Vamisetti | Portfolio" />
+  <meta property="og:title" content="DHANUNJAI VAMISETTI | Portfolio" />
   <meta
     property="og:description"
-    content="Intern specializing in Software Development, Cloud & Conversational AI (Dialogflow CX, Amazon Connect, Amazon Lex, IVR)."
+    content="Full-Stack Software, Cloud & Conversational AI Portfolio — Projects, Technical Skills, and Education."
   />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#F2F3F5" />
@@ -19,21 +19,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme.js"></script>
 </head>
 <body>
   <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
   <canvas id="bg-3d-canvas" aria-hidden="true"></canvas>
 
-  <!-- Minimalist Studio Navigation -->
+  <!-- Studio Navigation -->
   <header class="site-header">
     <div class="container nav-inner">
       <a href="#stage-hero" class="brand">
-        <span class="brand-dot"></span>
-        <span id="nav-brand-name" class="brand-name">Dhanunjai Vamisetti</span>
+        <span id="nav-brand-name" class="brand-name">DHANUNJAI VAMISETTI</span>
       </a>
 
       <button
@@ -50,16 +50,38 @@
       </button>
 
       <nav id="nav-menu" class="nav-menu" aria-label="Primary">
-        <a href="#stage-hero">Home</a>
-        <a href="#stage-projects">Projects Done</a>
-        <a href="#stage-skills">Skills</a>
-        <a href="#stage-background">Education</a>
-        <a href="#stage-contact">Contact</a>
+        <a href="#stage-hero" class="wave-link">Home</a>
+        <a href="#stage-projects" class="wave-link">Projects Done</a>
+        <a href="#stage-skills" class="wave-link">Skills</a>
+        <a href="#stage-background" class="wave-link">Education</a>
+        <a href="#stage-contact" class="wave-link">Contact</a>
       </nav>
 
-      <div class="nav-right">
-        <a id="nav-phone" href="tel:+919515072721" class="nav-phone">+91 9515072721</a>
-        <a href="/admin.html" class="owner-pill-nav">Owner</a>
+      <!-- Theme Switcher + Owner & Profile UI -->
+      <div class="nav-right" id="nav-owner-area">
+        <div class="theme-switcher">
+          <button type="button" id="theme-switcher-btn" class="theme-btn" aria-label="Change color theme">
+            <span class="theme-swatch-dot"></span>
+            <span>Theme</span>
+          </button>
+          <div id="theme-popover" class="theme-popover hidden" role="menu"></div>
+        </div>
+
+        <a href="/admin.html" id="nav-owner-login" class="owner-glass-pill">
+          <span class="owner-status-dot"></span>
+          <span>Owner</span>
+        </a>
+
+        <div id="nav-profile-pill" class="profile-owner-pill hidden">
+          <a href="/admin.html" class="profile-pill-link" title="Open Owner Portal">
+            <img id="nav-mini-avatar" class="mini-avatar hidden" alt="Owner" />
+            <span id="nav-mini-initials" class="mini-initials">DV</span>
+            <span class="profile-pill-text">Profile</span>
+          </a>
+          <button type="button" id="nav-signout-btn" class="signout-chip" title="Sign Out">
+            Sign Out
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -70,12 +92,12 @@
       <span class="dot-label">Home</span>
     </button>
     <button type="button" class="stage-dot" data-target="stage-projects" title="Projects Done">
-      <span class="dot-label">Projects</span>
+      <span class="dot-label">Projects Done</span>
     </button>
-    <button type="button" class="stage-dot" data-target="stage-skills" title="Technical Skills">
+    <button type="button" class="stage-dot" data-target="stage-skills" title="Skills">
       <span class="dot-label">Skills</span>
     </button>
-    <button type="button" class="stage-dot" data-target="stage-background" title="Education & Experience">
+    <button type="button" class="stage-dot" data-target="stage-background" title="Education">
       <span class="dot-label">Education</span>
     </button>
     <button type="button" class="stage-dot" data-target="stage-contact" title="Contact">
@@ -83,30 +105,39 @@
     </button>
   </aside>
 
-  <!-- Full-Viewport Scroll-Snap Container (One Section Displayed at a Time) -->
+  <!-- Full-Viewport Scroll-Snap Container -->
   <main id="scroll-stage" class="scroll-stage">
 
     <!-- STAGE 1: HERO -->
     <section id="stage-hero" class="stage-section stage-active">
-      <div class="hero-watermark" aria-hidden="true">DHANUNJAI</div>
+      <!-- Horizontally Scrolling DHANUNJAI Watermark (Left -> Right, Tap to Pause 5s) -->
+      <div class="hero-marquee" id="hero-marquee" title="Tap to pause for 5 seconds">
+        <div class="hero-marquee-track" id="hero-marquee-track">
+          <span>DHANUNJAI &nbsp;&nbsp; DHANUNJAI &nbsp;&nbsp; DHANUNJAI &nbsp;&nbsp; </span>
+          <span>DHANUNJAI &nbsp;&nbsp; DHANUNJAI &nbsp;&nbsp; DHANUNJAI &nbsp;&nbsp; </span>
+        </div>
+      </div>
+
       <div class="container stage-inner hero-grid">
-        <div class="hero-content stage-anim">
-          <div class="eyebrow-pill">
-            <span class="orange-dot"></span>
-            <span id="hero-role-line">Intern &bull; Software &amp; Conversational AI</span>
+        <div class="hero-content stage-anim tilt-text-3d" id="hero-3d-text">
+          <div class="hero-name-display depth-layer-1" id="hero-display-name">
+            DHANUNJAI VAMISETTI
           </div>
 
-          <h1 id="hero-headline">
-            Building systems with <span class="text-orange">quiet precision.</span>
+          <div class="eyebrow-pill depth-layer-2">
+            <span id="hero-role-line">B.Tech ECE Graduate &bull; Full-Stack &amp; Conversational AI</span>
+          </div>
+
+          <h1 id="hero-headline" class="hero-stylish-title depth-layer-3">
+            Crafting <span class="text-orange-italic">scalable</span> software &amp; AI.
           </h1>
 
-          <p id="hero-tagline" class="hero-tagline">
-            Electronics &amp; Communication Engineering graduate crafting reliable
-            Java &amp; Spring Boot backends, responsive web apps, and Dialogflow CX,
-            Amazon Connect &amp; IVR solutions.
+          <p id="hero-tagline" class="hero-tagline depth-layer-2">
+            B.Tech Electronics &amp; Communication Engineering graduate skilled in
+            Java, Spring Boot, React, AWS, Dialogflow CX, Amazon Connect, IVR &amp; Manual Testing.
           </p>
 
-          <div class="hero-actions">
+          <div class="hero-actions depth-layer-3">
             <a href="#stage-contact" class="pill-cta">
               <span>Let's talk</span>
               <span class="pill-cta-circle">&rarr;</span>
@@ -117,13 +148,9 @@
           </div>
         </div>
 
+        <!-- Clean Studio Portrait (No Floating Chips Around Photo) -->
         <div class="hero-portrait-stage stage-anim">
           <div class="orange-aura" aria-hidden="true"></div>
-
-          <div class="float-chip chip-1"><span class="chip-dot"></span> Dialogflow CX</div>
-          <div class="float-chip chip-2"><span class="chip-dot"></span> Amazon Connect &amp; Lex</div>
-          <div class="float-chip chip-3"><span class="chip-dot"></span> Java &amp; Spring Boot</div>
-          <div class="float-chip chip-4"><span class="chip-dot"></span> IVR &amp; Manual Testing</div>
 
           <div class="portrait-wrap tilt-card" id="portrait-3d-card">
             <div class="owner-photo-bar hidden" id="owner-photo-bar">
@@ -141,7 +168,7 @@
             <div class="portrait-fade-box" id="hero-portrait">
               <div class="portrait-fallback" id="portrait-fallback">
                 <div class="crest-ring"><span>DV</span></div>
-                <p class="crest-caption">Dhanunjai Vamisetti</p>
+                <p class="crest-caption">DHANUNJAI VAMISETTI</p>
                 <span class="crest-sub">Upload your photo in Owner Portal</span>
               </div>
               <img
@@ -150,32 +177,20 @@
                 alt="Portrait of Dhanunjai Vamisetti"
               />
             </div>
-
-            <div class="floating-scale-card">
-              <div class="scale-head">
-                <span class="scale-icon">&#9670;</span>
-                <div>
-                  <strong>Built to scale</strong>
-                  <span>AI, Cloud &amp; Backend Systems</span>
-                </div>
-              </div>
-              <div class="scale-bar"><div class="scale-fill"></div></div>
-            </div>
           </div>
         </div>
       </div>
       <div class="scroll-cue">Scroll down &darr;</div>
     </section>
 
-    <!-- STAGE 2: PROJECTS DONE (3D Interactive Coverflow Carousel) -->
+    <!-- STAGE 2: PROJECTS DONE -->
     <section id="stage-projects" class="stage-section">
       <div class="container stage-inner">
         <div class="stage-header stage-anim">
           <div>
-            <span class="section-kicker">&bull; 02 / Portfolio Showcase</span>
             <h2 class="section-title">Projects <span class="text-orange">Done</span></h2>
             <p class="section-subtitle">
-              Navigate the 3D floating showcase or click the center project to inspect it.
+              Rotate the 3D orbital nodes or tap any project to inspect it in 3D.
             </p>
           </div>
           <div class="coverflow-controls">
@@ -185,18 +200,24 @@
           </div>
         </div>
 
-        <div id="coverflow-stage" class="coverflow-stage stage-anim">
-          <div class="loading-state">Loading 3D projects...</div>
+        <div id="orbital-projects-stage" class="orbital-projects-stage stage-anim">
+          <div class="orbital-ring-wrap" id="orbital-drag-zone" title="Drag or slide left/right to rotate 360°">
+            <div class="orbital-core-sphere" aria-hidden="true"></div>
+            <div class="orbital-track" aria-hidden="true"></div>
+            <div class="orbital-track-inner" aria-hidden="true"></div>
+            <div id="orbital-nodes" class="orbital-nodes"></div>
+            <div class="drag-360-hint">&larr; Slide / Drag 360&deg; &rarr;</div>
+          </div>
+          <div id="orbital-spotlight" class="orbital-spotlight tilt-text-3d"></div>
         </div>
       </div>
     </section>
 
-    <!-- STAGE 3: TECHNICAL SKILLS (Interactive Floating 3D Cloud - No Boxes) -->
+    <!-- STAGE 3: TECHNICAL SKILLS -->
     <section id="stage-skills" class="stage-section">
       <div class="container stage-inner">
         <div class="stage-header stage-anim">
           <div>
-            <span class="section-kicker">&bull; 03 / Core Expertise</span>
             <h2 class="section-title">Technical <span class="text-orange">Skills</span></h2>
             <p class="section-subtitle">
               Select a domain to morph the floating 3D skill constellation.
@@ -207,65 +228,165 @@
             <button type="button" class="filter-btn" data-group="ai">AI, IVR &amp; QA</button>
             <button type="button" class="filter-btn" data-group="lang">Languages &amp; DB</button>
             <button type="button" class="filter-btn" data-group="backend">Backend</button>
-            <button type="button" class="filter-btn" data-group="cloud">Frontend &amp; Cloud</button>
+            <button type="button" class="filter-btn" data-group="cloud">Frontend, Cloud &amp; SAP</button>
           </div>
         </div>
+
+        <!-- Owner-Only Add & Delete Skill Bar (Hidden from normal visitors) -->
+        <form id="owner-skill-bar" class="owner-skill-bar hidden">
+          <input
+            type="text"
+            id="new-skill-name"
+            placeholder="Add new skill (e.g., Docker)"
+            maxlength="48"
+            required
+          />
+          <select id="new-skill-group" aria-label="Skill category">
+            <option value="ai">AI, IVR &amp; QA</option>
+            <option value="lang">Languages &amp; DB</option>
+            <option value="backend">Backend</option>
+            <option value="cloud">Frontend, Cloud &amp; SAP</option>
+          </select>
+          <button type="submit" class="btn-add-skill">+ Add Skill</button>
+          <button type="button" id="delete-selected-skill-btn" class="btn-del-selected hidden">
+            Delete Skill
+          </button>
+        </form>
 
         <div id="skills-constellation" class="skills-constellation stage-anim"></div>
       </div>
     </section>
 
-    <!-- STAGE 4: EDUCATION & EXPERIENCE (Interactive 3D Milestone Deck) -->
+    <!-- STAGE 4: EDUCATION & EXPERIENCE (HR-Friendly 3-Column Scannable 3D View + Resume) -->
     <section id="stage-background" class="stage-section">
       <div class="container stage-inner">
         <div class="stage-header stage-anim">
           <div>
-            <span class="section-kicker">&bull; 04 / Journey &amp; Credentials</span>
             <h2 class="section-title">Education &amp; <span class="text-orange">Experience</span></h2>
             <p class="section-subtitle">
-              Click any milestone to bring its 3D floating card to the foreground.
+              Academic background, industry internships, and verified certifications at a glance.
             </p>
+          </div>
+
+          <div class="edu-header-actions">
+            <!-- Resume Download (Public + Admin) & Owner-Only Update/Delete -->
+            <div class="resume-bar" id="resume-bar">
+              <a id="download-resume-btn" href="#" download class="pill-cta hidden">
+                <span>Download Resume</span>
+                <span class="pill-cta-circle">&darr;</span>
+              </a>
+              <span id="no-resume-note" class="no-resume-note hidden">Resume not uploaded yet</span>
+              <input type="file" id="owner-resume-input" accept="application/pdf" class="hidden" />
+              <button type="button" id="owner-resume-update" class="filter-btn owner-only-btn hidden">
+                Update Resume
+              </button>
+              <button type="button" id="owner-resume-delete" class="btn-del-selected hidden">
+                Delete Resume
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="edu-3d-layout stage-anim">
-          <div id="edu-nav-list" class="edu-nav-list"></div>
-          <div id="edu-3d-stage" class="edu-3d-stage"></div>
-        </div>
+        <!-- Owner-Only Add Internship / Certification Bar -->
+        <form id="owner-cred-bar" class="owner-skill-bar stage-anim hidden" style="margin-bottom: 18px;">
+          <select id="new-cred-kind" aria-label="Credential type">
+            <option value="certification">Certification</option>
+            <option value="internship">Internship</option>
+            <option value="education">Education</option>
+          </select>
+          <input type="text" id="new-cred-meta" placeholder="Year / Issuer (e.g., 2025 • AWS)" maxlength="80" required />
+          <input type="text" id="new-cred-title" placeholder="Title (e.g., AWS Cloud Practitioner)" maxlength="140" required />
+          <input type="text" id="new-cred-desc" placeholder="Institution / Short summary" maxlength="300" />
+          <button type="submit" class="btn-add-skill">+ Add</button>
+        </form>
+
+        <!-- Clean 3-Column HR Scannable Grid -->
+        <div id="hr-cred-grid" class="hr-cred-grid stage-anim"></div>
       </div>
     </section>
 
-    <!-- STAGE 5: CONTACT (Floating 3D Contact Hub) -->
+    <!-- STAGE 5: CONTACT (Recruiter-Focused Floating 3D Contact Hub) -->
     <section id="stage-contact" class="stage-section">
       <div class="container stage-inner">
         <div class="contact-float-layout stage-anim">
           <div class="contact-info-stage">
-            <span class="section-kicker">&bull; 05 / Connect</span>
-            <h2 class="section-title">Let's <span class="text-orange">Talk.</span></h2>
+            <div class="open-to-work-pill">
+              <span class="otw-dot"></span>
+              <span>Open to Work</span>
+            </div>
+            <h2 class="section-title">Let's Work <span class="text-orange">Together.</span></h2>
             <p class="section-subtitle">
-              Open to opportunities in software development, Dialogflow CX,
-              Amazon Connect, Amazon Lex, IVR, and Manual Testing.
+              I'm currently exploring opportunities in Software Development,
+              Conversational AI, Amazon Connect, Dialogflow CX and IVR Development.
+              Feel free to reach out to discuss job opportunities, interviews or collaborations.
             </p>
 
             <div class="floating-contact-chips">
-              <a id="contact-email-link" href="mailto:dhanunjai88@gmail.com" class="contact-float-pill tilt-card">
-                <span class="pill-label">Email</span>
-                <strong id="contact-email-text">dhanunjai88@gmail.com</strong>
-              </a>
-              <a id="contact-phone-link" href="tel:+919515072721" class="contact-float-pill tilt-card">
-                <span class="pill-label">Mobile</span>
-                <strong id="contact-phone-text">+91 9515072721</strong>
-              </a>
               <div class="contact-float-pill tilt-card">
-                <span class="pill-label">Location</span>
-                <strong id="contact-location-text">Hyderabad, India</strong>
+                <div class="contact-pill-row">
+                  <div class="contact-pill-main">
+                    <span class="contact-icon" aria-hidden="true">&#9993;</span>
+                    <div>
+                      <span class="pill-label">Email Address</span>
+                      <a id="contact-email-link" href="mailto:dhanunjaivamisetti@gmail.com">
+                        <strong id="contact-email-text">dhanunjaivamisetti@gmail.com</strong>
+                      </a>
+                    </div>
+                  </div>
+                  <button type="button" id="copy-email-btn" class="copy-chip-btn" title="Copy email">
+                    Copy
+                  </button>
+                </div>
+              </div>
+
+              <div class="contact-float-pill tilt-card">
+                <div class="contact-pill-row">
+                  <div class="contact-pill-main">
+                    <span class="contact-icon" aria-hidden="true">&#128222;</span>
+                    <div>
+                      <span class="pill-label">Phone Number</span>
+                      <strong id="contact-phone-text">+91 9515072721</strong>
+                    </div>
+                  </div>
+                  <div class="chip-btn-group">
+                    <a id="contact-phone-link" href="tel:+919515072721" class="copy-chip-btn">Call</a>
+                    <button type="button" id="copy-phone-btn" class="copy-chip-btn" title="Copy phone">
+                      Copy
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="contact-meta-grid">
+                <div class="contact-float-pill tilt-card">
+                  <div class="contact-pill-main">
+                    <span class="contact-icon" aria-hidden="true">&#128205;</span>
+                    <div>
+                      <span class="pill-label">Location</span>
+                      <strong id="contact-location-text">Hyderabad, Telangana, India</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="contact-float-pill tilt-card">
+                  <div class="contact-pill-main">
+                    <span class="contact-icon" aria-hidden="true">&#128188;</span>
+                    <div>
+                      <span class="pill-label">Work Preference</span>
+                      <strong>On-site | Hybrid | Remote</strong>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
             <div class="social-links">
+              <a id="contact-resume-btn" href="#stage-background" class="social-pill social-pill-orange hidden" download>
+                Download Resume &darr;
+              </a>
               <a
                 id="contact-linkedin-link"
-                href="https://linkedin.com/in/dhanunjai-vamisetti-367778276"
+                href="https://linkedin.com/in/dhanunjai-vamisetti-3b7778276"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="social-pill"
@@ -285,63 +406,92 @@
           </div>
 
           <div class="contact-form-float tilt-card">
-            <h3>Send Your Contact Details</h3>
+            <h3>Get in Touch</h3>
             <p class="form-note">
-              Leave your Name, Mobile, and Gmail below. Stored privately and
-              visible only to Dhanunjai.
+              Have a job opportunity or want to discuss a potential role? I'd love to hear from you.
             </p>
 
             <form id="contact-form" novalidate>
-              <div class="form-group">
-                <label for="contact-name">Full Name *</label>
-                <input
-                  type="text"
-                  id="contact-name"
-                  name="name"
-                  placeholder="Enter your full name"
-                  required
-                  minlength="2"
-                  maxlength="80"
-                />
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="contact-name">Full Name *</label>
+                  <input
+                    type="text"
+                    id="contact-name"
+                    name="name"
+                    placeholder="Enter your full name"
+                    required
+                    minlength="2"
+                    maxlength="80"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="contact-email">Work Email Address *</label>
+                  <input
+                    type="email"
+                    id="contact-email"
+                    name="email"
+                    placeholder="name@company.com"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="contact-company">Company Name (Optional)</label>
+                  <input
+                    type="text"
+                    id="contact-company"
+                    name="company"
+                    placeholder="Enter your company name"
+                    maxlength="100"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="contact-mobile">Phone Number (Optional)</label>
+                  <input
+                    type="tel"
+                    id="contact-mobile"
+                    name="mobile"
+                    placeholder="+91 XXXXX XXXXX"
+                  />
+                </div>
               </div>
 
               <div class="form-group">
-                <label for="contact-mobile">Mobile Number *</label>
-                <input
-                  type="tel"
-                  id="contact-mobile"
-                  name="mobile"
-                  placeholder="+91 9876543210"
-                  required
-                />
+                <label for="contact-subject">Subject</label>
+                <select id="contact-subject" name="subject">
+                  <option value="">Select a reason</option>
+                  <option value="Job Opportunity">Job Opportunity</option>
+                  <option value="Interview Invitation">Interview Invitation</option>
+                  <option value="Freelance Project">Freelance Project</option>
+                  <option value="Collaboration">Collaboration</option>
+                  <option value="General Enquiry">General Enquiry</option>
+                </select>
               </div>
 
               <div class="form-group">
-                <label for="contact-email">Gmail / Email Address *</label>
-                <input
-                  type="email"
-                  id="contact-email"
-                  name="email"
-                  placeholder="yourname@gmail.com"
-                  required
-                />
-              </div>
-
-              <div class="form-group">
-                <label for="contact-message">Message (Optional)</label>
+                <label for="contact-message">Message</label>
                 <textarea
                   id="contact-message"
                   name="message"
                   rows="2"
                   maxlength="1000"
-                  placeholder="Briefly share why you're reaching out..."
+                  placeholder="Share the opportunity or job details..."
                 ></textarea>
               </div>
 
               <button type="submit" id="contact-submit" class="pill-cta pill-cta-full">
-                <span>Submit Contact Details</span>
+                <span>Send Message</span>
                 <span class="pill-cta-circle">&rarr;</span>
               </button>
+
+              <p class="privacy-note">
+                &#128274; Your information will be used only to respond to your enquiry.
+              </p>
 
               <div id="contact-feedback" class="form-feedback" role="status" aria-live="polite"></div>
             </form>

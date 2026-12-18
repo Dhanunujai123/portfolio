@@ -1,6 +1,11 @@
+html, body {
+  overflow-y: auto !important;
+  height: auto !important;
+}
+
 .admin-main {
-  padding: 48px 0 80px;
-  min-height: calc(100vh - 72px);
+  padding: 104px 0 80px;
+  min-height: 100vh;
 }
 
 .hidden {
@@ -43,7 +48,7 @@
   font-size: 0.86rem;
   font-weight: 600;
   font-family: var(--font-sans);
-  background: #FFFFFF;
+  background: var(--surface-card);
   color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -96,7 +101,7 @@
 .login-card {
   max-width: 440px;
   margin: 40px auto;
-  background: #FFFFFF;
+  background: var(--surface-card);
   border: 1px solid var(--border);
   border-top: 4px solid var(--orange);
   border-radius: var(--radius);
@@ -124,7 +129,7 @@
   font-size: 0.9rem;
   font-weight: 600;
   border: 1px solid var(--border);
-  background: #FFFFFF;
+  background: var(--surface-card);
   color: var(--muted);
   border-radius: 999px;
   cursor: pointer;
@@ -158,16 +163,11 @@
   gap: 16px;
 }
 
-.admin-item-card {
-  background: #FFFFFF;
+.admin-item-card,
+.admin-form-card {
+  background: var(--surface-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 20px;
-  flex-wrap: wrap;
   box-shadow: var(--shadow-float);
 }
 

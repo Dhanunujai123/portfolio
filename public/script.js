@@ -132,11 +132,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return [cx + rx * radius * scale, cy + ry * radius * scale];
       });
 
+      const accentRgb =
+        getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() ||
+        '249, 115, 22';
+
       ctx.lineWidth = 1;
       for (const [i, j] of edges) {
         const [x1, y1] = projected[i];
         const [x2, y2] = projected[j];
-        ctx.strokeStyle = 'rgba(249, 115, 22, 0.14)';
+        ctx.strokeStyle = `rgba(${accentRgb}, 0.16)`;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
@@ -146,7 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
       for (const [vx, vy] of projected) {
         ctx.beginPath();
         ctx.arc(vx, vy, 2.3, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(249, 115, 22, 0.32)';
+        ctx.fillStyle = `rgba(${accentRgb}, 0.36)`;
         ctx.fill();
       }
 
@@ -168,7 +172,33 @@ document.addEventListener('DOMContentLoaded', () => {
       el.style.transform = '';
     });
   }
-  document.querySelectorAll('.tilt-card').forEach((el) => attach3DTilt(el, 7));
+  document.querySelectorAll('.tilt-card, .tilt-text-3d').forEach((el) => attach3DTilt(el, 6));
+
+  // ---- 3a. Tap Scrolling DHANUNJAI Watermark to Pause for 5 Seconds ----
+  const heroMarquee = document.getElementById('hero-marquee');
+  let marqueeTimer = null;
+  if (heroMarquee) {
+    heroMarquee.addEventListener('click', () => {
+      heroMarquee.classList.add('is-paused');
+      if (marqueeTimer) clearTimeout(marqueeTimer);
+      marqueeTimer = setTimeout(() => {
+        heroMarquee.classList.remove('is-paused');
+      }, 5000);
+    });
+  }
+
+  // ---- 3b. Wave Navbar Text Splitter ----
+  document.querySelectorAll('.wave-link').forEach((link) => {
+    const text = link.textContent;
+    link.textContent = '';
+    Array.from(text).forEach((ch, idx) => {
+      const span = document.createElement('span');
+      span.className = 'wave-char';
+      span.style.setProperty('--char-i', String(idx));
+      span.textContent = ch === ' ' ? '\u00A0' : ch;
+      link.appendChild(span);
+    });
+  });
 
   // ---- 4. Mobile Menu Toggle ----
   const menuToggle = document.getElementById('menu-toggle');
@@ -195,10 +225,58 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalTags = document.getElementById('modal-tags');
   const modalLinks = document.getElementById('modal-links');
 
-  function openProjectModal(project) {
+  function triggerBubblesBlast(originX, originY) {
+    const layer = document.createElement('div');
+    layer.className = 'bubble-blast-layer';
+    document.body.appendChild(layer);
+
+    const count = 20;
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement('span');
+      const isDark = i % 4 === 0;
+      b.className = `blast-bubble${isDark ? ' bubble-dark' : ''}`;
+      const size = Math.round(14 + Math.random() * 28);
+      const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+      const dist = 120 + Math.random() * 240;
+      b.style.width = `${size}px`;
+      b.style.height = `${size}px`;
+      b.style.left = `${originX}px`;
+      b.style.top = `${originY}px`;
+      b.style.setProperty('--bx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+      b.style.setProperty('--by', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+      layer.appendChild(b);
+    }
+
+    setTimeout(() => layer.remove(), 900);
+  }
+
+  function openProjectModal(project, originEl) {
+    if (originEl) {
+      const rect = originEl.getBoundingClientRect();
+      triggerBubblesBlast(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    } else {
+      triggerBubblesBlast(window.innerWidth / 2, window.innerHeight / 2);
+    }
+
     modalCategory.textContent = project.category;
     modalTitle.textContent = project.title;
-    modalDesc.textContent = project.description;
+
+    const parts = String(project.description || '').split('\n• ');
+    modalDesc.textContent = parts[0] || '';
+
+    const oldList = modalDesc.parentElement.querySelector('.modal-highlights');
+    if (oldList) oldList.remove();
+
+    if (parts.length > 1) {
+      const ul = document.createElement('ul');
+      ul.className = 'modal-highlights';
+      parts.slice(1).forEach((point) => {
+        const li = document.createElement('li');
+        li.textContent = point.trim();
+        ul.appendChild(li);
+      });
+      modalDesc.insertAdjacentElement('afterend', ul);
+    }
 
     modalTags.innerHTML = '';
     (project.tags || []).forEach((t) => {
@@ -238,118 +316,203 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ---- 6. 3D Coverflow Carousel for Projects Done ----
-  const coverflowStage = document.getElementById('coverflow-stage');
+  // ---- 6. 360-Degree Drag/Slide Orbital Showcase for Projects Done ----
+  const orbitalDragZone = document.getElementById('orbital-drag-zone');
+  const orbitalNodesEl = document.getElementById('orbital-nodes');
+  const orbitalSpotlightEl = document.getElementById('orbital-spotlight');
   const projPrev = document.getElementById('proj-prev');
   const projNext = document.getElementById('proj-next');
   const projCounter = document.getElementById('proj-counter');
   let allProjects = [];
   let activeProjIdx = 0;
+  let currentOrbitDeg = 0;
+  let lastRenderedIdx = -1;
 
-  function updateCoverflowPositions() {
-    const cards = Array.from(coverflowStage.querySelectorAll('.coverflow-card'));
-    const total = cards.length;
+  function renderOrbitalSpotlight(project) {
+    if (!orbitalSpotlightEl || !project) return;
+    orbitalSpotlightEl.innerHTML = '';
+
+    orbitalSpotlightEl.style.animation = 'none';
+    void orbitalSpotlightEl.offsetWidth;
+    orbitalSpotlightEl.style.animation = '';
+
+    const cat = document.createElement('div');
+    cat.className = 'project-category';
+    cat.textContent = project.category;
+
+    const title = document.createElement('h3');
+    title.textContent = project.title;
+
+    const parts = String(project.description || '').split('\n• ');
+    const desc = document.createElement('p');
+    desc.textContent = parts[0] || '';
+
+    const tagsWrap = document.createElement('div');
+    tagsWrap.className = 'tags';
+    (project.tags || []).forEach((t) => {
+      const span = document.createElement('span');
+      span.className = 'tag';
+      span.textContent = t;
+      tagsWrap.appendChild(span);
+    });
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pill-cta';
+    btn.innerHTML = '<span>Details</span><span class="pill-cta-circle">&rarr;</span>';
+    btn.addEventListener('click', () => openProjectModal(project, btn));
+
+    orbitalSpotlightEl.append(cat, title, desc, tagsWrap, btn);
+  }
+
+  function updateOrbitalPositions(skipSpotlightCheck = false) {
+    if (!orbitalNodesEl) return;
+    const nodes = Array.from(orbitalNodesEl.querySelectorAll('.orbital-node'));
+    const total = nodes.length;
     if (total === 0) return;
+
+    const stepDeg = 360 / total;
+    const radiusX = window.innerWidth < 768 ? 115 : 155;
+    const radiusZ = 135;
+
+    let frontIdx = 0;
+    let bestCos = -2;
+
+    nodes.forEach((node, idx) => {
+      const deg = idx * stepDeg + currentOrbitDeg;
+      const rad = (deg * Math.PI) / 180;
+      const x = Math.sin(rad) * radiusX;
+      const z = Math.cos(rad) * radiusZ;
+      const y = -Math.cos(rad) * 32;
+      const cosVal = Math.cos(rad);
+
+      if (cosVal > bestCos) {
+        bestCos = cosVal;
+        frontIdx = idx;
+      }
+
+      const scale = Math.max(0.7, 0.88 + cosVal * 0.24);
+      node.style.zIndex = String(Math.round(100 + cosVal * 50));
+      node.style.opacity = String(Math.max(0.48, 0.72 + cosVal * 0.28));
+      node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) scale(${scale.toFixed(2)})`;
+    });
+
+    activeProjIdx = frontIdx;
+    nodes.forEach((n, i) => n.classList.toggle('is-active', i === activeProjIdx));
 
     if (projCounter) {
       projCounter.textContent = `${String(activeProjIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
     }
 
-    const isMobile = window.innerWidth < 768;
-    const xStep = isMobile ? 220 : 320;
-
-    cards.forEach((card, idx) => {
-      let offset = idx - activeProjIdx;
-      if (offset > total / 2) offset -= total;
-      if (offset < -total / 2) offset += total;
-
-      const absOffset = Math.abs(offset);
-      const isCenter = offset === 0;
-      card.classList.toggle('is-center', isCenter);
-
-      if (absOffset > 2) {
-        card.style.opacity = '0';
-        card.style.pointerEvents = 'none';
-        card.style.transform = 'translateX(0) translateZ(-400px) scale(0.6)';
-        return;
-      }
-
-      const translateX = offset * xStep;
-      const translateZ = isCenter ? 60 : -140 * absOffset;
-      const rotateY = offset * -22;
-      const scale = isCenter ? 1 : Math.max(0.75, 1 - absOffset * 0.14);
-
-      card.style.zIndex = String(20 - absOffset);
-      card.style.opacity = isCenter ? '1' : '0.68';
-      card.style.pointerEvents = 'auto';
-      card.style.transform = `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
-    });
+    if (!skipSpotlightCheck && activeProjIdx !== lastRenderedIdx) {
+      lastRenderedIdx = activeProjIdx;
+      renderOrbitalSpotlight(allProjects[activeProjIdx]);
+    }
   }
 
-  function renderCoverflow(projects) {
-    coverflowStage.innerHTML = '';
+  function rotateToIndex(idx) {
+    if (allProjects.length === 0) return;
+    const stepDeg = 360 / allProjects.length;
+    currentOrbitDeg = -idx * stepDeg;
+    updateOrbitalPositions();
+  }
+
+  function renderOrbitalProjects(projects) {
+    if (!orbitalNodesEl) return;
+    orbitalNodesEl.innerHTML = '';
     if (projects.length === 0) {
-      coverflowStage.textContent = 'No projects published yet.';
+      orbitalNodesEl.textContent = 'No projects published yet.';
       return;
     }
 
     projects.forEach((project, idx) => {
-      const card = document.createElement('article');
-      card.className = 'coverflow-card';
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.className = 'orbital-node';
 
-      const cat = document.createElement('div');
-      cat.className = 'project-category';
-      cat.textContent = project.category;
+      const num = document.createElement('span');
+      num.className = 'orbital-node-num';
+      num.textContent = String(idx + 1).padStart(2, '0');
 
-      const title = document.createElement('h3');
+      const title = document.createElement('span');
+      title.className = 'orbital-node-title';
       title.textContent = project.title;
 
-      const desc = document.createElement('p');
-      desc.textContent = project.description;
-
-      const tagsWrap = document.createElement('div');
-      tagsWrap.className = 'tags';
-      (project.tags || []).forEach((t) => {
-        const span = document.createElement('span');
-        span.className = 'tag';
-        span.textContent = t;
-        tagsWrap.appendChild(span);
-      });
-
-      const hint = document.createElement('span');
-      hint.className = 'click-hint';
-      hint.textContent = 'Click to open 3D view →';
-
-      card.append(cat, title, desc, tagsWrap, hint);
-      card.addEventListener('click', () => {
+      node.append(num, title);
+      node.addEventListener('click', () => {
         if (idx === activeProjIdx) {
-          openProjectModal(project);
+          openProjectModal(project, node);
         } else {
-          activeProjIdx = idx;
-          updateCoverflowPositions();
+          rotateToIndex(idx);
         }
       });
-      coverflowStage.appendChild(card);
+      orbitalNodesEl.appendChild(node);
     });
 
-    updateCoverflowPositions();
+    lastRenderedIdx = -1;
+    rotateToIndex(0);
+  }
+
+  // Smooth 360° Drag / Slide left & right
+  if (orbitalDragZone) {
+    let isDragging = false;
+    let startX = 0;
+    let startDeg = 0;
+    let moved = false;
+
+    const onStart = (clientX) => {
+      isDragging = true;
+      moved = false;
+      startX = clientX;
+      startDeg = currentOrbitDeg;
+      orbitalNodesEl?.querySelectorAll('.orbital-node').forEach((n) => {
+        n.style.transition = 'none';
+      });
+    };
+
+    const onMove = (clientX) => {
+      if (!isDragging) return;
+      const dx = clientX - startX;
+      if (Math.abs(dx) > 5) moved = true;
+      currentOrbitDeg = startDeg + dx * 0.65;
+      updateOrbitalPositions();
+    };
+
+    const onEnd = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      orbitalNodesEl?.querySelectorAll('.orbital-node').forEach((n) => {
+        n.style.transition = '';
+      });
+      if (moved && allProjects.length > 0) {
+        rotateToIndex(activeProjIdx);
+      }
+    };
+
+    orbitalDragZone.addEventListener('mousedown', (e) => onStart(e.clientX));
+    window.addEventListener('mousemove', (e) => onMove(e.clientX));
+    window.addEventListener('mouseup', onEnd);
+
+    orbitalDragZone.addEventListener('touchstart', (e) => onStart(e.touches[0].clientX), { passive: true });
+    orbitalDragZone.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX), { passive: true });
+    orbitalDragZone.addEventListener('touchend', onEnd);
   }
 
   if (projPrev) {
     projPrev.addEventListener('click', () => {
       if (allProjects.length === 0) return;
-      activeProjIdx = (activeProjIdx - 1 + allProjects.length) % allProjects.length;
-      updateCoverflowPositions();
+      currentOrbitDeg += 360 / allProjects.length;
+      updateOrbitalPositions();
     });
   }
   if (projNext) {
     projNext.addEventListener('click', () => {
       if (allProjects.length === 0) return;
-      activeProjIdx = (activeProjIdx + 1) % allProjects.length;
-      updateCoverflowPositions();
+      currentOrbitDeg -= 360 / allProjects.length;
+      updateOrbitalPositions();
     });
   }
-  window.addEventListener('resize', updateCoverflowPositions);
+  window.addEventListener('resize', () => updateOrbitalPositions(true));
 
   async function loadProjects() {
     try {
@@ -357,60 +520,84 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!res.ok) throw new Error('Failed');
       const data = await res.json();
       allProjects = data.projects || [];
-      renderCoverflow(allProjects);
+      renderOrbitalProjects(allProjects);
     } catch {
-      coverflowStage.textContent = 'Unable to load projects right now.';
+      if (orbitalNodesEl) orbitalNodesEl.textContent = 'Unable to load projects right now.';
     }
   }
   loadProjects();
 
-  // ---- 7. Interactive Floating 3D Skill Constellation ----
-  const SKILLS_DATA = [
-    { name: 'Dialogflow CX', group: 'ai', highlight: true },
-    { name: 'Amazon Connect', group: 'ai', highlight: true },
-    { name: 'Amazon Lex', group: 'ai', highlight: true },
-    { name: 'IVR', group: 'ai', highlight: true },
-    { name: 'Manual Testing', group: 'ai', highlight: true },
-    { name: 'Core Java', group: 'lang' },
-    { name: 'Python', group: 'lang' },
-    { name: 'SQL', group: 'lang' },
-    { name: 'JavaScript', group: 'lang' },
-    { name: 'TypeScript', group: 'lang' },
-    { name: 'OOP & Collections', group: 'lang' },
-    { name: 'Multithreading', group: 'lang' },
-    { name: 'Exception Handling', group: 'lang' },
-    { name: 'Spring Boot', group: 'backend' },
-    { name: 'Spring Framework', group: 'backend' },
-    { name: 'Hibernate ORM', group: 'backend' },
-    { name: 'JDBC', group: 'backend' },
-    { name: 'Servlets & JSP', group: 'backend' },
-    { name: 'REST APIs', group: 'backend' },
-    { name: 'Node.js', group: 'backend' },
-    { name: 'React.js', group: 'cloud' },
-    { name: 'HTML5 & CSS3', group: 'cloud' },
-    { name: 'Bootstrap 5', group: 'cloud' },
-    { name: 'AWS', group: 'cloud', highlight: true },
-    { name: 'GitHub', group: 'cloud' },
-    { name: 'Eclipse & STS', group: 'cloud' },
-    { name: 'VS Code', group: 'cloud' },
-  ];
+  // ---- 7. Interactive Floating 3D Skill Constellation (DB + Owner Click-to-Delete) ----
+  let skillsData = [];
+  let activeSkillGroup = 'all';
+  let isOwner = false;
+  let selectedSkill = null;
 
   const constellationEl = document.getElementById('skills-constellation');
   const skillTabs = document.querySelectorAll('#skill-tabs .filter-btn');
+  const ownerSkillBar = document.getElementById('owner-skill-bar');
+  const deleteSelectedSkillBtn = document.getElementById('delete-selected-skill-btn');
+
+  function updateDeleteSkillButton() {
+    if (!deleteSelectedSkillBtn) return;
+    if (isOwner && selectedSkill) {
+      deleteSelectedSkillBtn.textContent = `Delete "${selectedSkill.name}"`;
+      deleteSelectedSkillBtn.classList.remove('hidden');
+    } else {
+      deleteSelectedSkillBtn.classList.add('hidden');
+    }
+  }
 
   function renderSkills(group) {
+    activeSkillGroup = group;
     if (!constellationEl) return;
     constellationEl.innerHTML = '';
     const filtered =
-      group === 'all' ? SKILLS_DATA : SKILLS_DATA.filter((s) => s.group === group);
+      group === 'all' ? skillsData : skillsData.filter((s) => s.group === group);
 
     filtered.forEach((skill, i) => {
+      const isSelected = selectedSkill && selectedSkill.id === skill.id;
       const orb = document.createElement('span');
-      orb.className = `skill-orb${skill.highlight ? ' orb-highlight' : ''}`;
+      orb.className = `skill-orb${skill.highlight ? ' orb-highlight' : ''}${isSelected ? ' is-selected' : ''}`;
       orb.style.setProperty('--d', `${((i % 7) * 0.35).toFixed(2)}s`);
       orb.textContent = skill.name;
+
+      if (isOwner) {
+        orb.addEventListener('click', () => {
+          selectedSkill = isSelected ? null : skill;
+          updateDeleteSkillButton();
+          renderSkills(activeSkillGroup);
+        });
+      }
+
       constellationEl.appendChild(orb);
     });
+    updateDeleteSkillButton();
+  }
+
+  if (deleteSelectedSkillBtn) {
+    deleteSelectedSkillBtn.addEventListener('click', async () => {
+      if (!isOwner || !selectedSkill) return;
+      const targetId = selectedSkill.id;
+      const res = await fetch(`/api/skills/${targetId}`, { method: 'DELETE' });
+      if (res.ok) {
+        skillsData = skillsData.filter((s) => s.id !== targetId);
+        selectedSkill = null;
+        renderSkills(activeSkillGroup);
+      }
+    });
+  }
+
+  async function loadSkills() {
+    try {
+      const res = await fetch('/api/skills');
+      if (!res.ok) return;
+      const data = await res.json();
+      skillsData = data.skills || [];
+      renderSkills(activeSkillGroup);
+    } catch {
+      // Ignore
+    }
   }
 
   skillTabs.forEach((btn) => {
@@ -420,111 +607,237 @@ document.addEventListener('DOMContentLoaded', () => {
       renderSkills(btn.dataset.group);
     });
   });
-  renderSkills('all');
 
-  // ---- 8. Interactive 3D Education & Experience Deck ----
-  const EDU_ITEMS = [
-    {
-      meta: '2020 – 2024 • CGPA: 7.56',
-      short: 'B.Tech (ECE)',
-      title: 'B.Tech, Electronics & Communication Engineering',
-      body: 'Sri Vasavi Engineering College, Tadepalligudem. Built strong foundations in embedded communication, signal systems, and software engineering.',
-    },
-    {
-      meta: 'Internship • AICTE',
-      short: 'AI & Cloud Internship',
-      title: 'Emerging Technologies (AI & Cloud) — AICTE',
-      body: 'Hands-on exposure to artificial intelligence concepts, conversational workflows, and cloud platforms through AICTE.',
-    },
-    {
-      meta: 'Verified Credentials',
-      short: 'Certifications',
-      title: 'Industry & Academic Certifications',
-      list: [
-        'Andhra Pradesh State Skill Development Corporation',
-        'Space Club & Purple Techno Solutions (AICTE Sponsored)',
-        'Edunet Foundation Certificate of Completion',
-      ],
-    },
-    {
-      meta: '2018 – 2020 • CGPA: 9.61',
-      short: 'Intermediate',
-      title: 'Higher Secondary (Intermediate)',
-      body: 'AKRG Junior College, Nallajerla — graduated with a 9.61 CGPA.',
-    },
-    {
-      meta: '2017 – 2018 • CGPA: 9.8',
-      short: 'SSC',
-      title: 'Secondary School Certificate (SSC)',
-      body: 'ZPPH School, Singarajupalem — graduated with a 9.8 CGPA.',
-    },
-  ];
+  if (ownerSkillBar) {
+    ownerSkillBar.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('new-skill-name');
+      const groupSelect = document.getElementById('new-skill-group');
+      const name = nameInput.value.trim();
+      if (!name) return;
 
-  const eduNavList = document.getElementById('edu-nav-list');
-  const edu3dStage = document.getElementById('edu-3d-stage');
-  let activeEduIdx = 0;
-
-  function renderEduDeck() {
-    if (!eduNavList || !edu3dStage) return;
-    eduNavList.innerHTML = '';
-
-    EDU_ITEMS.forEach((item, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `edu-nav-btn${idx === activeEduIdx ? ' active' : ''}`;
-
-      const meta = document.createElement('span');
-      meta.textContent = item.meta;
-      const strong = document.createElement('strong');
-      strong.textContent = item.short;
-
-      btn.append(meta, strong);
-      btn.addEventListener('click', () => {
-        activeEduIdx = idx;
-        renderEduDeck();
+      const res = await fetch('/api/skills', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, group: groupSelect.value }),
       });
-      eduNavList.appendChild(btn);
+      if (res.ok) {
+        const data = await res.json();
+        skillsData.push(data.skill);
+        nameInput.value = '';
+        renderSkills(activeSkillGroup);
+      }
     });
-
-    const current = EDU_ITEMS[activeEduIdx];
-    edu3dStage.innerHTML = '';
-    const card = document.createElement('article');
-    card.className = 'edu-3d-card tilt-card';
-
-    const meta = document.createElement('span');
-    meta.className = 'timeline-meta';
-    meta.textContent = current.meta;
-
-    const h3 = document.createElement('h3');
-    h3.textContent = current.title;
-    card.append(meta, h3);
-
-    if (current.body) {
-      const p = document.createElement('p');
-      p.textContent = current.body;
-      card.appendChild(p);
-    }
-    if (current.list) {
-      const ul = document.createElement('ul');
-      current.list.forEach((liText) => {
-        const li = document.createElement('li');
-        li.textContent = liText;
-        ul.appendChild(li);
-      });
-      card.appendChild(ul);
-    }
-
-    attach3DTilt(card, 6);
-    edu3dStage.appendChild(card);
   }
-  renderEduDeck();
 
-  // ---- 9. Profile Details & Photo ----
+  loadSkills();
+
+  // ---- 8. HR-Friendly 3-Column Education, Internships & Certifications + Resume ----
+  let credentialsData = [];
+
+  const hrCredGrid = document.getElementById('hr-cred-grid');
+  const ownerCredBar = document.getElementById('owner-cred-bar');
+
+  function renderEduStack() {
+    if (!hrCredGrid) return;
+    hrCredGrid.innerHTML = '';
+
+    const groups = [
+      { key: 'education', label: 'Education' },
+      { key: 'internship', label: 'Internships' },
+      { key: 'certification', label: 'Certifications' },
+    ];
+
+    groups.forEach((grp) => {
+      const items = credentialsData.filter((c) => c.kind === grp.key);
+      const col = document.createElement('section');
+      col.className = 'hr-column-card tilt-card';
+
+      const head = document.createElement('h3');
+      head.className = 'hr-col-title';
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = grp.label;
+      const countSpan = document.createElement('span');
+      countSpan.className = 'hr-col-count';
+      countSpan.textContent = String(items.length).padStart(2, '0');
+      head.append(titleSpan, countSpan);
+
+      const list = document.createElement('div');
+      list.className = 'hr-item-list';
+
+      if (items.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'loading-state';
+        empty.textContent = `No ${grp.label.toLowerCase()} added yet.`;
+        list.appendChild(empty);
+      } else {
+        items.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'hr-item';
+
+          const meta = document.createElement('span');
+          meta.className = 'hr-item-meta';
+          meta.textContent = item.meta;
+
+          const h4 = document.createElement('h4');
+          h4.textContent = item.title;
+
+          row.append(meta, h4);
+
+          if (item.description) {
+            const p = document.createElement('p');
+            p.textContent = item.description;
+            row.appendChild(p);
+          }
+
+          if (isOwner) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'hr-del-btn';
+            delBtn.textContent = 'Delete';
+            delBtn.addEventListener('click', async () => {
+              const res = await fetch(`/api/credentials/${item.id}`, { method: 'DELETE' });
+              if (res.ok) {
+                credentialsData = credentialsData.filter((c) => c.id !== item.id);
+                renderEduStack();
+              }
+            });
+            row.appendChild(delBtn);
+          }
+
+          list.appendChild(row);
+        });
+      }
+
+      col.append(head, list);
+      attach3DTilt(col, 5);
+      hrCredGrid.appendChild(col);
+    });
+  }
+
+  async function loadCredentials() {
+    try {
+      const res = await fetch('/api/credentials');
+      if (!res.ok) return;
+      const data = await res.json();
+      credentialsData = data.credentials || [];
+      renderEduStack();
+    } catch {
+      // Ignore
+    }
+  }
+
+  if (ownerCredBar) {
+    ownerCredBar.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const kind = document.getElementById('new-cred-kind').value;
+      const meta = document.getElementById('new-cred-meta').value.trim();
+      const title = document.getElementById('new-cred-title').value.trim();
+      const description = document.getElementById('new-cred-desc').value.trim();
+      if (!meta || !title) return;
+
+      const res = await fetch('/api/credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, meta, title, description }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        credentialsData.unshift(data.credential);
+        ownerCredBar.reset();
+        renderEduStack();
+      }
+    });
+  }
+
+  loadCredentials();
+
+  // ---- 8b. Resume Download (Public + Admin) & Owner Update/Delete ----
+  const downloadResumeBtn = document.getElementById('download-resume-btn');
+  const contactResumeBtn = document.getElementById('contact-resume-btn');
+  const noResumeNote = document.getElementById('no-resume-note');
+  const ownerResumeInput = document.getElementById('owner-resume-input');
+  const ownerResumeUpdateBtn = document.getElementById('owner-resume-update');
+  const ownerResumeDeleteBtn = document.getElementById('owner-resume-delete');
+  let hasUploadedResume = false;
+
+  async function loadResumeState() {
+    try {
+      const res = await fetch('/api/resume');
+      if (!res.ok) return;
+      const data = await res.json();
+      hasUploadedResume = Boolean(data.hasResume);
+      if (hasUploadedResume && downloadResumeBtn) {
+        downloadResumeBtn.href = data.resumeUrl;
+        downloadResumeBtn.setAttribute('download', data.fileName || 'Dhanunjai_Vamisetti_Resume.pdf');
+        downloadResumeBtn.classList.remove('hidden');
+        if (contactResumeBtn) {
+          contactResumeBtn.href = data.resumeUrl;
+          contactResumeBtn.setAttribute('download', data.fileName || 'Dhanunjai_Vamisetti_Resume.pdf');
+          contactResumeBtn.classList.remove('hidden');
+        }
+        if (noResumeNote) noResumeNote.classList.add('hidden');
+      } else {
+        if (downloadResumeBtn) downloadResumeBtn.classList.add('hidden');
+        if (contactResumeBtn) contactResumeBtn.classList.add('hidden');
+        if (noResumeNote) noResumeNote.classList.toggle('hidden', !isOwner);
+      }
+      if (ownerResumeDeleteBtn) {
+        ownerResumeDeleteBtn.classList.toggle('hidden', !(isOwner && hasUploadedResume));
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  if (ownerResumeUpdateBtn && ownerResumeInput) {
+    ownerResumeUpdateBtn.addEventListener('click', () => ownerResumeInput.click());
+    ownerResumeInput.addEventListener('change', () => {
+      const file = ownerResumeInput.files[0];
+      if (!file) return;
+      if (file.type !== 'application/pdf') {
+        alert('Please select a PDF file.');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert('Resume PDF must be 5MB or smaller.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        ownerResumeUpdateBtn.textContent = 'Uploading...';
+        const res = await fetch('/api/admin/resume', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dataUrl: reader.result, fileName: file.name }),
+        });
+        ownerResumeUpdateBtn.textContent = 'Update Resume';
+        if (res.ok) await loadResumeState();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (ownerResumeDeleteBtn) {
+    ownerResumeDeleteBtn.addEventListener('click', async () => {
+      const res = await fetch('/api/admin/resume', { method: 'DELETE' });
+      if (res.ok) await loadResumeState();
+    });
+  }
+
+  loadResumeState();
+
+  // ---- 9. Profile Details, Photo & Top-Right Owner/SignOut ----
   const imgEl = document.getElementById('profile-photo');
   const fallbackEl = document.getElementById('portrait-fallback');
   const ownerPhotoBar = document.getElementById('owner-photo-bar');
   const quickPhotoInput = document.getElementById('quick-photo-input');
   const quickPhotoBtn = document.getElementById('quick-photo-btn');
+  const navOwnerLogin = document.getElementById('nav-owner-login');
+  const navProfilePill = document.getElementById('nav-profile-pill');
+  const navMiniAvatar = document.getElementById('nav-mini-avatar');
+  const navMiniInitials = document.getElementById('nav-mini-initials');
+  const navSignoutBtn = document.getElementById('nav-signout-btn');
 
   async function loadProfile() {
     try {
@@ -532,17 +845,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!res.ok) return;
       const p = await res.json();
 
-      if (p.fullName) document.getElementById('nav-brand-name').textContent = p.fullName;
+      if (p.fullName) {
+        document.getElementById('nav-brand-name').textContent = p.fullName.toUpperCase();
+        const displayEl = document.getElementById('hero-display-name');
+        if (displayEl) displayEl.textContent = p.fullName.toUpperCase();
+      }
       if (p.roleLine) document.getElementById('hero-role-line').textContent = p.roleLine;
       if (p.tagline) document.getElementById('hero-tagline').textContent = p.tagline;
       if (p.phone) {
-        const navPhone = document.getElementById('nav-phone');
         const cPhoneLink = document.getElementById('contact-phone-link');
         const cPhoneText = document.getElementById('contact-phone-text');
-        navPhone.textContent = p.phone;
-        navPhone.href = `tel:${p.phone}`;
-        cPhoneLink.href = `tel:${p.phone}`;
-        cPhoneText.textContent = p.phone;
+        if (cPhoneLink) cPhoneLink.href = `tel:${p.phone}`;
+        if (cPhoneText) cPhoneText.textContent = p.phone;
       }
       if (p.email) {
         document.getElementById('contact-email-link').href = `mailto:${p.email}`;
@@ -558,6 +872,11 @@ document.addEventListener('DOMContentLoaded', () => {
           imgEl.classList.remove('hidden');
           fallbackEl.classList.add('hidden');
         };
+        if (navMiniAvatar && navMiniInitials) {
+          navMiniAvatar.src = p.profileImage;
+          navMiniAvatar.classList.remove('hidden');
+          navMiniInitials.classList.add('hidden');
+        }
       }
     } catch {
       // Keep defaults
@@ -568,9 +887,46 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!ownerPhotoBar || !quickPhotoBtn || !quickPhotoInput) return;
     try {
       const res = await fetch('/api/admin/me');
-      if (res.ok) ownerPhotoBar.classList.remove('hidden');
+      if (res.ok) {
+        isOwner = true;
+        ownerPhotoBar.classList.remove('hidden');
+        if (ownerSkillBar) ownerSkillBar.classList.remove('hidden');
+        if (ownerCredBar) ownerCredBar.classList.remove('hidden');
+        if (ownerResumeUpdateBtn) ownerResumeUpdateBtn.classList.remove('hidden');
+        if (navOwnerLogin) navOwnerLogin.classList.add('hidden');
+        if (navProfilePill) navProfilePill.classList.remove('hidden');
+        renderSkills(activeSkillGroup);
+        renderEduStack();
+        loadResumeState();
+      } else {
+        isOwner = false;
+        ownerPhotoBar.classList.add('hidden');
+        if (ownerSkillBar) ownerSkillBar.classList.add('hidden');
+        if (ownerCredBar) ownerCredBar.classList.add('hidden');
+        if (ownerResumeUpdateBtn) ownerResumeUpdateBtn.classList.add('hidden');
+        if (ownerResumeDeleteBtn) ownerResumeDeleteBtn.classList.add('hidden');
+        if (navOwnerLogin) navOwnerLogin.classList.remove('hidden');
+        if (navProfilePill) navProfilePill.classList.add('hidden');
+      }
     } catch {
       // Not owner
+    }
+
+    if (navSignoutBtn) {
+      navSignoutBtn.addEventListener('click', async () => {
+        await fetch('/api/admin/logout', { method: 'POST' });
+        isOwner = false;
+        ownerPhotoBar.classList.add('hidden');
+        if (ownerSkillBar) ownerSkillBar.classList.add('hidden');
+        if (ownerCredBar) ownerCredBar.classList.add('hidden');
+        if (ownerResumeUpdateBtn) ownerResumeUpdateBtn.classList.add('hidden');
+        if (ownerResumeDeleteBtn) ownerResumeDeleteBtn.classList.add('hidden');
+        if (navProfilePill) navProfilePill.classList.add('hidden');
+        if (navOwnerLogin) navOwnerLogin.classList.remove('hidden');
+        renderSkills(activeSkillGroup);
+        renderEduStack();
+        loadResumeState();
+      });
     }
 
     quickPhotoBtn.addEventListener('click', () => quickPhotoInput.click());
@@ -599,7 +955,31 @@ document.addEventListener('DOMContentLoaded', () => {
   loadProfile();
   checkOwnerQuickPhoto();
 
-  // ---- 10. Contact Form Submission ----
+  // ---- 10. Copy Buttons & Recruiter Contact Form Submission ----
+  const copyEmailBtn = document.getElementById('copy-email-btn');
+  const copyPhoneBtn = document.getElementById('copy-phone-btn');
+
+  function wireCopyButton(btn, getText) {
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      const val = getText();
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => {
+          btn.textContent = orig;
+        }, 1800);
+      } catch {
+        // Fallback ignored
+      }
+    });
+  }
+
+  wireCopyButton(copyEmailBtn, () => document.getElementById('contact-email-text')?.textContent.trim());
+  wireCopyButton(copyPhoneBtn, () => document.getElementById('contact-phone-text')?.textContent.trim());
+
   const contactForm = document.getElementById('contact-form');
   const submitBtn = document.getElementById('contact-submit');
   const feedbackEl = document.getElementById('contact-feedback');
@@ -617,8 +997,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const payload = {
         name: document.getElementById('contact-name').value.trim(),
-        mobile: document.getElementById('contact-mobile').value.trim(),
         email: document.getElementById('contact-email').value.trim(),
+        company: document.getElementById('contact-company').value.trim(),
+        mobile: document.getElementById('contact-mobile').value.trim(),
+        subject: document.getElementById('contact-subject').value,
         message: document.getElementById('contact-message').value.trim(),
       };
 
@@ -626,14 +1008,16 @@ document.addEventListener('DOMContentLoaded', () => {
         showFeedback('error', 'Please enter your full name.');
         return;
       }
-      const digits = payload.mobile.replace(/[\s\-+()]/g, '');
-      if (!/^\d{10,15}$/.test(digits)) {
-        showFeedback('error', 'Please enter a valid 10–15 digit mobile number.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+        showFeedback('error', 'Please enter a valid work email address.');
         return;
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
-        showFeedback('error', 'Please enter a valid Gmail or email address.');
-        return;
+      if (payload.mobile) {
+        const digits = payload.mobile.replace(/[\s\-+()]/g, '');
+        if (!/^\d{10,15}$/.test(digits)) {
+          showFeedback('error', 'Please enter a valid 10–15 digit phone number.');
+          return;
+        }
       }
 
       submitBtn.disabled = true;
@@ -645,7 +1029,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const data = await res.json();
         if (!res.ok) {
-          showFeedback('error', data.error || 'Could not submit your details.');
+          showFeedback('error', data.error || 'Could not send your message.');
         } else {
           showFeedback('success', data.message);
           contactForm.reset();

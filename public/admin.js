@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         loginView.classList.add('hidden');
         dashboardView.classList.remove('hidden');
         logoutBtn.classList.remove('hidden');
-        await Promise.all([loadContacts(), loadProjects(), loadProfilePhoto()]);
+        await Promise.all([loadContacts(), loadProjects(), loadProfilePhoto(), loadAdminResume()]);
       } else {
         loginView.classList.remove('hidden');
         dashboardView.classList.add('hidden');
@@ -120,20 +120,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const date = document.createElement('div');
       date.className = 'admin-meta';
-      date.textContent = `Submitted: ${c.created_at} UTC`;
+      const extraMeta = [c.subject, c.company].filter(Boolean).join(' • ');
+      date.textContent = `${extraMeta ? extraMeta + ' | ' : ''}Submitted: ${c.created_at} UTC`;
 
       const metaRow = document.createElement('div');
       metaRow.className = 'contact-meta-row';
 
-      const phoneLink = document.createElement('a');
-      phoneLink.href = `tel:${c.mobile}`;
-      phoneLink.textContent = `Mobile: ${c.mobile}`;
+      if (c.mobile) {
+        const phoneLink = document.createElement('a');
+        phoneLink.href = `tel:${c.mobile}`;
+        phoneLink.textContent = `Phone: ${c.mobile}`;
+        metaRow.appendChild(phoneLink);
+      }
 
       const emailLink = document.createElement('a');
       emailLink.href = `mailto:${c.email}`;
       emailLink.textContent = `Email: ${c.email}`;
 
-      metaRow.append(phoneLink, emailLink);
+      metaRow.append(emailLink);
       body.append(name, date, metaRow);
 
       if (c.message) {
@@ -414,6 +418,79 @@ document.addEventListener('DOMContentLoaded', () => {
       if (res.ok) {
         showMsg(photoFeedback, 'success', 'Profile photo removed.');
         await loadProfilePhoto();
+      }
+    });
+  }
+
+  // Admin Resume PDF Upload / Download / Delete
+  const adminResumeForm = document.getElementById('admin-resume-form');
+  const adminResumeInput = document.getElementById('admin-resume-input');
+  const adminResumeDownload = document.getElementById('admin-resume-download');
+  const adminResumeDelete = document.getElementById('admin-resume-delete');
+  const adminResumeFeedback = document.getElementById('admin-resume-feedback');
+
+  async function loadAdminResume() {
+    if (!adminResumeDownload || !adminResumeDelete) return;
+    try {
+      const res = await fetch('/api/resume');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.hasResume) {
+        adminResumeDownload.href = data.resumeUrl;
+        adminResumeDownload.setAttribute('download', data.fileName || 'Resume.pdf');
+        adminResumeDownload.classList.remove('hidden');
+        adminResumeDelete.classList.remove('hidden');
+      } else {
+        adminResumeDownload.classList.add('hidden');
+        adminResumeDelete.classList.add('hidden');
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  if (adminResumeForm) {
+    adminResumeForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMsg(adminResumeFeedback);
+      const file = adminResumeInput.files[0];
+      if (!file) return;
+      if (file.type !== 'application/pdf') {
+        showMsg(adminResumeFeedback, 'error', 'Please select a valid PDF file.');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showMsg(adminResumeFeedback, 'error', 'Resume PDF must be 5MB or smaller.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const res = await fetch('/api/admin/resume', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dataUrl: reader.result, fileName: file.name }),
+        });
+        if (res.status === 401) return checkAuth();
+        if (res.ok) {
+          showMsg(adminResumeFeedback, 'success', 'Resume PDF updated!');
+          adminResumeForm.reset();
+          await loadAdminResume();
+        } else {
+          showMsg(adminResumeFeedback, 'error', 'Could not upload resume.');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (adminResumeDelete) {
+    adminResumeDelete.addEventListener('click', async () => {
+      clearMsg(adminResumeFeedback);
+      const res = await fetch('/api/admin/resume', { method: 'DELETE' });
+      if (res.status === 401) return checkAuth();
+      if (res.ok) {
+        showMsg(adminResumeFeedback, 'success', 'Resume PDF deleted.');
+        await loadAdminResume();
       }
     });
   }
