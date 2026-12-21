@@ -171,6 +171,22 @@ if (!contactCols.includes('subject')) {
   db.exec("ALTER TABLE contacts ADD COLUMN subject TEXT DEFAULT ''");
 }
 
+// Auto-register bundled profile photo & resume PDF if present on disk
+const upsertSetting = db.prepare(
+  'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING'
+);
+const uploadsDir = path.join(__dirname, 'public', 'uploads');
+for (const ext of ['jpg', 'png', 'webp']) {
+  if (fs.existsSync(path.join(uploadsDir, `profile.${ext}`))) {
+    upsertSetting.run('profile_image', `/uploads/profile.${ext}`);
+    break;
+  }
+}
+if (fs.existsSync(path.join(uploadsDir, 'resume.pdf'))) {
+  upsertSetting.run('resume_url', '/uploads/resume.pdf');
+  upsertSetting.run('resume_filename', 'Dhanunjai_Vamisetti_Resume.pdf');
+}
+
 // Seed initial projects from resume if table is empty
 const countRow = db.prepare('SELECT COUNT(*) AS count FROM projects').get();
 if (countRow.count === 0) {
