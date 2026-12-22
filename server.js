@@ -242,8 +242,7 @@ async function handleRequest(req, res) {
   try {
     // ---- PUBLIC API: GET /api/profile ----
     if (pathname === '/api/profile' && method === 'GET') {
-      const rows = db.prepare('SELECT key, value FROM settings').all();
-      const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+      const map = db.getSettingsMap();
       return sendJson(res, 200, {
         profileImage: map.profile_image || '',
         fullName: map.full_name || 'DHANUNJAI VAMISETTI',
@@ -278,12 +277,9 @@ async function handleRequest(req, res) {
         ['linkedin', 'linkedin'],
         ['github', 'github'],
       ];
-      const upsert = db.prepare(
-        'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
-      );
       for (const [jsonKey, dbKey] of allowedKeys) {
         if (typeof body[jsonKey] === 'string') {
-          upsert.run(dbKey, body[jsonKey].trim().slice(0, 500));
+          db.setSetting(dbKey, body[jsonKey].trim().slice(0, 500));
         }
       }
       return sendJson(res, 200, { success: true });
@@ -311,24 +307,22 @@ async function handleRequest(req, res) {
         return sendJson(res, 400, { error: 'Image must be 2MB or smaller.' });
       }
 
-      const uploadsDir = path.join(PUBLIC_DIR, 'uploads');
-      if (!fs.existsSync(uploadsDir)) {
-        fs.mkdirSync(uploadsDir, { recursive: true });
+      let publicUrl = dataUrl;
+      if (!process.env.VERCEL) {
+        const uploadsDir = path.join(PUBLIC_DIR, 'uploads');
+        if (!fs.existsSync(uploadsDir)) {
+          fs.mkdirSync(uploadsDir, { recursive: true });
+        }
+        for (const oldExt of ['png', 'jpg', 'webp']) {
+          const oldPath = path.join(uploadsDir, `profile.${oldExt}`);
+          if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+        }
+        const filename = `profile.${ext}`;
+        fs.writeFileSync(path.join(uploadsDir, filename), buffer);
+        publicUrl = `/uploads/${filename}?v=${Date.now()}`;
       }
 
-      // Remove any previous profile image files
-      for (const oldExt of ['png', 'jpg', 'webp']) {
-        const oldPath = path.join(uploadsDir, `profile.${oldExt}`);
-        if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
-      }
-
-      const filename = `profile.${ext}`;
-      fs.writeFileSync(path.join(uploadsDir, filename), buffer);
-      const publicUrl = `/uploads/${filename}?v=${Date.now()}`;
-
-      db.prepare(
-        "INSERT INTO settings (key, value) VALUES ('profile_image', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
-      ).run(publicUrl);
+      db.setSetting('profile_image', publicUrl);
 
       return sendJson(res, 200, { success: true, profileImage: publicUrl });
     }
@@ -339,24 +333,25 @@ async function handleRequest(req, res) {
       if (!admin) {
         return sendJson(res, 401, { error: 'Unauthorized. Owner login required.' });
       }
-      const uploadsDir = path.join(PUBLIC_DIR, 'uploads');
-      for (const ext of ['png', 'jpg', 'webp']) {
-        const filePath = path.join(uploadsDir, `profile.${ext}`);
-        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+      if (!process.env.VERCEL) {
+        const uploadsDir = path.join(PUBLIC_DIR, 'uploads');
+        for (const ext of ['png', 'jpg', 'webp']) {
+          const filePath = path.join(uploadsDir, `profile.${ext}`);
+          if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+        }
       }
-      db.prepare("DELETE FROM settings WHERE key = 'profile_image'").run();
+      db.deleteSettings(['profile_image']);
       return sendJson(res, 200, { success: true });
     }
 
     // ---- PUBLIC API: GET /api/resume ----
     if (pathname === '/api/resume' && method === 'GET') {
-      const row = db.prepare("SELECT value FROM settings WHERE key = 'resume_url'").get();
-      const fileRow = db.prepare("SELECT value FROM settings WHERE key = 'resume_filename'").get();
-      const resumeUrl = row ? row.value : '';
+      const map = db.getSettingsMap();
+      const resumeUrl = map.resume_url || '';
       return sendJson(res, 200, {
         hasResume: Boolean(resumeUrl),
         resumeUrl,
-        fileName: fileRow ? fileRow.value : 'Dhanunjai_Vamisetti_Resume.pdf',
+        fileName: map.resume_filename || 'Dhanunjai_Vamisetti_Resume.pdf',
       });
     }
 
@@ -379,15 +374,15 @@ async function handleRequest(req, res) {
       if (buffer.length > 5 * 1024 * 1024) {
         return sendJson(res, 400, { error: 'Resume PDF must be 5MB or smaller.' });
       }
-      const uploadsDir = path.join(PUBLIC_DIR, 'uploads');
-      if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
-      fs.writeFileSync(path.join(uploadsDir, 'resume.pdf'), buffer);
-      const publicUrl = `/uploads/resume.pdf?v=${Date.now()}`;
-      const upsert = db.prepare(
-        'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
-      );
-      upsert.run('resume_url', publicUrl);
-      upsert.run('resume_filename', fileName);
+      let publicUrl = dataUrl;
+      if (!process.env.VERCEL) {
+        const uploadsDir = path.join(PUBLIC_DIR, 'uploads');
+        if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+        fs.writeFileSync(path.join(uploadsDir, 'resume.pdf'), buffer);
+        publicUrl = `/uploads/resume.pdf?v=${Date.now()}`;
+      }
+      db.setSetting('resume_url', publicUrl);
+      db.setSetting('resume_filename', fileName);
       return sendJson(res, 200, { success: true, resumeUrl: publicUrl, fileName });
     }
 
@@ -397,18 +392,17 @@ async function handleRequest(req, res) {
       if (!admin) {
         return sendJson(res, 401, { error: 'Unauthorized. Owner login required.' });
       }
-      const resumePath = path.join(PUBLIC_DIR, 'uploads', 'resume.pdf');
-      if (fs.existsSync(resumePath)) fs.unlinkSync(resumePath);
-      db.prepare("DELETE FROM settings WHERE key IN ('resume_url', 'resume_filename')").run();
+      if (!process.env.VERCEL) {
+        const resumePath = path.join(PUBLIC_DIR, 'uploads', 'resume.pdf');
+        if (fs.existsSync(resumePath)) fs.unlinkSync(resumePath);
+      }
+      db.deleteSettings(['resume_url', 'resume_filename']);
       return sendJson(res, 200, { success: true });
     }
 
     // ---- PUBLIC API: GET /api/credentials ----
     if (pathname === '/api/credentials' && method === 'GET') {
-      const rows = db
-        .prepare('SELECT id, kind, meta, title, description FROM credentials ORDER BY id ASC')
-        .all();
-      return sendJson(res, 200, { credentials: rows });
+      return sendJson(res, 200, { credentials: db.getCredentials() });
     }
 
     // ---- ADMIN ONLY: POST /api/credentials ----
@@ -426,11 +420,8 @@ async function handleRequest(req, res) {
       if (!meta || !title) {
         return sendJson(res, 400, { error: 'Subtitle/Meta and Title are required.' });
       }
-      const result = db
-        .prepare('INSERT INTO credentials (kind, meta, title, description) VALUES (?, ?, ?, ?)')
-        .run(kind, meta, title, description);
       return sendJson(res, 201, {
-        credential: { id: Number(result.lastInsertRowid), kind, meta, title, description },
+        credential: db.createCredential({ kind, meta, title, description }),
       });
     }
 
@@ -441,14 +432,13 @@ async function handleRequest(req, res) {
       if (!admin) {
         return sendJson(res, 401, { error: 'Unauthorized. Only owner can delete credentials.' });
       }
-      const id = Number(credIdMatch[1]);
-      db.prepare('DELETE FROM credentials WHERE id = ?').run(id);
+      db.deleteCredential(Number(credIdMatch[1]));
       return sendJson(res, 200, { success: true });
     }
 
     // ---- PUBLIC API: GET /api/skills ----
     if (pathname === '/api/skills' && method === 'GET') {
-      const rows = db.prepare('SELECT id, name, group_key, highlight FROM skills ORDER BY id ASC').all();
+      const rows = db.getSkills();
       return sendJson(res, 200, {
         skills: rows.map((r) => ({
           id: r.id,
@@ -469,15 +459,11 @@ async function handleRequest(req, res) {
       const name = String(body.name || '').trim().slice(0, 48);
       const allowedGroups = new Set(['ai', 'lang', 'backend', 'cloud']);
       const group = allowedGroups.has(body.group) ? body.group : 'cloud';
-      const highlight = body.highlight ? 1 : 0;
       if (!name) {
         return sendJson(res, 400, { error: 'Skill name is required.' });
       }
-      const result = db
-        .prepare('INSERT INTO skills (name, group_key, highlight) VALUES (?, ?, ?)')
-        .run(name, group, highlight);
       return sendJson(res, 201, {
-        skill: { id: Number(result.lastInsertRowid), name, group, highlight: Boolean(highlight) },
+        skill: db.createSkill({ name, group, highlight: Boolean(body.highlight) }),
       });
     }
 
@@ -488,16 +474,13 @@ async function handleRequest(req, res) {
       if (!admin) {
         return sendJson(res, 401, { error: 'Unauthorized. Only owner can delete skills.' });
       }
-      const id = Number(skillIdMatch[1]);
-      db.prepare('DELETE FROM skills WHERE id = ?').run(id);
+      db.deleteSkill(Number(skillIdMatch[1]));
       return sendJson(res, 200, { success: true });
     }
 
     // ---- PUBLIC API: GET /api/projects ----
     if (pathname === '/api/projects' && method === 'GET') {
-      const rows = db
-        .prepare('SELECT * FROM projects ORDER BY sort_order ASC, id DESC')
-        .all();
+      const rows = db.getProjects();
       return sendJson(res, 200, { projects: rows.map(formatProjectRow) });
     }
 
@@ -544,9 +527,7 @@ async function handleRequest(req, res) {
         });
       }
 
-      db.prepare(
-        'INSERT INTO contacts (name, mobile, email, company, subject, message) VALUES (?, ?, ?, ?, ?, ?)'
-      ).run(name, mobile, email, company, subject, message);
+      db.createContact({ name, mobile, email, company, subject, message });
 
       return sendJson(res, 201, {
         success: true,
@@ -623,10 +604,7 @@ async function handleRequest(req, res) {
       if (!admin) {
         return sendJson(res, 401, { error: 'Unauthorized. Owner login required.' });
       }
-      const contacts = db
-        .prepare('SELECT id, name, mobile, email, company, subject, message, created_at FROM contacts ORDER BY id DESC')
-        .all();
-      return sendJson(res, 200, { contacts });
+      return sendJson(res, 200, { contacts: db.getContacts() });
     }
 
     // ---- ADMIN ONLY: DELETE /api/admin/contacts/:id ----
@@ -636,8 +614,7 @@ async function handleRequest(req, res) {
       if (!admin) {
         return sendJson(res, 401, { error: 'Unauthorized. Owner login required.' });
       }
-      const id = Number(deleteContactMatch[1]);
-      db.prepare('DELETE FROM contacts WHERE id = ?').run(id);
+      db.deleteContact(Number(deleteContactMatch[1]));
       return sendJson(res, 200, { success: true });
     }
 
@@ -673,15 +650,7 @@ async function handleRequest(req, res) {
         });
       }
 
-      const result = db
-        .prepare(
-          'INSERT INTO projects (category, title, description, tags, github_url, live_url, sort_order) VALUES (?, ?, ?, ?, ?, ?, 0)'
-        )
-        .run(category, title, description, JSON.stringify(tags), github, live);
-
-      const created = db
-        .prepare('SELECT * FROM projects WHERE id = ?')
-        .get(result.lastInsertRowid);
+      const created = db.createProject({ category, title, description, tags, github, live });
       return sendJson(res, 201, { project: formatProjectRow(created) });
     }
 
@@ -694,7 +663,7 @@ async function handleRequest(req, res) {
       }
 
       const id = Number(projectIdMatch[1]);
-      const existing = db.prepare('SELECT * FROM projects WHERE id = ?').get(id);
+      const existing = db.getProjectById(id);
       if (!existing) {
         return sendJson(res, 404, { error: 'Project not found.' });
       }
@@ -724,11 +693,7 @@ async function handleRequest(req, res) {
         });
       }
 
-      db.prepare(
-        'UPDATE projects SET category = ?, title = ?, description = ?, tags = ?, github_url = ?, live_url = ? WHERE id = ?'
-      ).run(category, title, description, JSON.stringify(tags), github, live, id);
-
-      const updated = db.prepare('SELECT * FROM projects WHERE id = ?').get(id);
+      const updated = db.updateProject(id, { category, title, description, tags, github, live });
       return sendJson(res, 200, { project: formatProjectRow(updated) });
     }
 
@@ -738,8 +703,7 @@ async function handleRequest(req, res) {
       if (!admin) {
         return sendJson(res, 401, { error: 'Unauthorized. Only Dhanunjai can delete projects.' });
       }
-      const id = Number(projectIdMatch[1]);
-      db.prepare('DELETE FROM projects WHERE id = ?').run(id);
+      db.deleteProject(Number(projectIdMatch[1]));
       return sendJson(res, 200, { success: true });
     }
 
