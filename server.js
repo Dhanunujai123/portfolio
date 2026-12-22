@@ -233,7 +233,7 @@ function serveStaticFile(reqPath, res) {
   });
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = parsedUrl.pathname;
   const method = req.method || 'GET';
@@ -759,8 +759,14 @@ const server = http.createServer(async (req, res) => {
     console.error('Server error:', err);
     return sendJson(res, 500, { error: 'Internal server error.' });
   }
-});
+}
 
-server.listen(PORT, () => {
-  console.log(`Portfolio server running at http://localhost:${PORT}`);
-});
+const server = http.createServer(handleRequest);
+
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`Portfolio server running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = handleRequest;
